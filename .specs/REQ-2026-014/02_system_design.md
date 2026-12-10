@@ -4,7 +4,7 @@
 
 ## 1. 工程
 ```
-要件(凍結) → s1 受け入れシナリオ → s2 基本設計+結合シナリオ → s3 詳細設計+単体シナリオ
+要件 01 と全体設計 02(人と対話で決め、凍結) → s1 受け入れ(01) → s2 基本設計・結合(03) → s3 詳細設計・単体(04)
    → ■人の承認(R01・R02)■ → s4 テスト → s5 実装
 ```
 各工程は 1 起動、関門つき。s1〜s3 の関門は形式の検査、s4・s5 は `scripts/gate.sh`。 [原典: PoC の `v4.toml`]。人の関門の位置は第 1 版から見直した(DEC-071)。
@@ -22,17 +22,17 @@
 
 見込みの純増は 約 700 行以上、削除は無し [推論: PoC の `s2.py` 95 行・`check_format.py` 165 行・スキル 239 行・`v4.toml` 167 行、`pmolib` と新しいテストは別。レビュー指摘による。コミット前に数え直す]。
 
-### 2.1 成果物の名前(案。未決。DEC-077)
-`gov` は `.specs/<REQ>/0[1-5]_*` のすべてを承認の対象にし、承認の後に増えると無効にする [原典: `src/jtc_gov/domain/gates.py` の `APPROVED_FILE_PATTERN`]。そのため、s1〜s3 の出力は承認の前に、`gov` の名前で揃える。
+### 2.1 成果物の名前(案。DEC-077)
+`gov` は `.specs/<REQ>/0[1-5]_*` のすべてを承認の対象にし、承認の後に増えると無効にする [原典: `domain/gates.py` の `APPROVED_FILE_PATTERN`]。さらに、開いた承認には、次の 8 ファイルがそろっていることを求める(D.a)[原典: `checks/d.py` の `_check_open`、`domain/gates.py` の `DELIVERABLES`]。
 
-| 工程 | PoC の名前 | 案 |
-|---|---|---|
-| s1 受け入れ | `02_acceptance_scenarios.md` | `01_acceptance_tests.feature` |
-| s2 基本設計・結合 | `03_basic_design.md`、`04_integration_scenarios.md` | `03_architecture.md`、`03_integration_tests.md` |
-| s3 詳細設計・単体 | `detailed_design/`、`unit_scenarios/` | `04_detail_design.md`、`04_unit_tests.md` |
-| (なし) | — | `02_system_design.md`・`02_system_tests.md`: 要るかは D.a の確認の後 |
+| 層 | 設計 | テスト仕様 | 作る者 |
+|---|---|---|---|
+| 01 | `01_req_spec.md` | `01_acceptance_tests.feature` | 要件は人(A1)。受け入れは **s1** |
+| 02 | `02_system_design.md` | `02_system_tests.md` | 人と対話(パイプラインの前。PoC には無い層) |
+| 03 | `03_architecture.md` | `03_integration_tests.md` | **s2**(PoC の基本設計・結合シナリオ) |
+| 04 | `04_detail_design.md` | `04_unit_tests.md` | **s3**(PoC の詳細設計・単体シナリオ) |
 
-s4 のテストは `tests/`、s5 の実装は `src/` に出る(`.specs/` の外)。
+s4 のテストは `tests/`、s5 の実装は `src/` に出る(`.specs/` の外)。PoC の受け入れシナリオは Markdown(`AT-nn`)だが、`gov` の想定は `.feature`。s1 のスキルとその形式の検査を、`.feature` に直す必要がある。
 
 ## 3. 規則との接続
 - R13「設計 → テスト → コード」: 工程の順序と同じ。
@@ -52,21 +52,7 @@ s4 のテストは `tests/`、s5 の実装は `src/` に出る(`.specs/` の外)
 差し戻しの経路、レビュー工程(r2・r3)の反映、並列実行、常駐サーバー・MCP(DEC-074)、題材ごとの自動生成。どれも、測って足りないと分かってから。
 
 ## 6. 確認
-| ID | 内容 | 期待 | 要求 |
-|---|---|---|---|
-| L1-T01 | 起動の断り: 仕様が未コミット / 起動の前後でハッシュが変わる | 構造化した失敗が返る。後者は失敗として記録される | F01 |
-| L1-T02 | 工程の指示に、その工程のスキルだけが含まれる | 他の工程のスキルの文が含まれない | F02 |
-| L1-T03 | 形式の検査が、正しい成果物を通し、壊れた成果物(見出し欠け・ID 重複)を落とす | 5 種類の成果物で確認 | F03 |
-| L1-T04 | 工程の出力が §2.1 の名前で `.specs/<REQ>/` に出る | `gov check` の D・K が、承認の前後で崩れない | F04 |
-| L1-T05 | 承認が無いとき、s4 以降の起動を断る。偽の `claude` が `approval.json` を書こうとしても、ファイルが無い | 断る。ファイルは無く、その起動は失敗として記録される | F05 |
-| L1-T06 | 実行記録に全列が追記される | 列と値が PoC の `runs.csv` と同じ形 | F06 |
-| L1-T07 | 取り込んだコードが、`gate.sh` の ruff・mypy・vulture・被覆率・`gov check` の対象に入り、通る | 対象のパスに `pipeline` が入っている(空振りでない) | F07 |
-| L1-T08 | CLI の 3 つのコマンドが、引数の誤りで構造化した失敗を返す | 終了コード 2 と理由 | F08 |
-| L1-M30 | この基盤の小さな要件(凍結済み)で、s1 → s5 を 1 回通す | 各工程の関門が通り、`gate.sh` が緑。費用と時間が記録される | F01〜F08 |
-| L1-M31 | 人の関門で止まる | `approval.json` が作られていない。「未決事項」と「決定事項」が人に見える | F05 |
-| L1-M32 | `~/.claude/skills` と `skills/` に、工程のスキルがない | F02 | F02 |
-
-L1-T は自動テスト(実装と一緒に書く)、L1-M は手動。
+テスト仕様は [02_system_tests.md](02_system_tests.md)(E2E と手動)、[03_integration_tests.md](03_integration_tests.md)(結合)、[04_unit_tests.md](04_unit_tests.md)(単体)に置く(1 か所に書く)。
 
 ## 7. 効果の測定(取り込みの完了の条件)
 目的: 「費用が下がる」を、この基盤の題材で確かめる(N2・N3)。**結果を見る前に、勝ちの条件を決めて記録する。** 下の数値は AI の案で、利用者が決める(未確認)。
