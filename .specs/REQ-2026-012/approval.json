@@ -1,6 +1,6 @@
 {
   "requirement": "REQ-2026-012",
-  "state": "open",
+  "state": "withdrawn",
   "files": {
     "01_acceptance_tests.feature": "097ef3d0fc3cafdd205f6ffafe366753a473bf0dde1db03c6ffd963de3e1ef1c",
     "01_req_spec.md": "9bae5f36b8769bf278b0069ee4d3c0894a189e5097630b4edcbdce121a7ecc7d",
