@@ -2,13 +2,13 @@
   "requirement": "REQ-2026-015",
   "state": "open",
   "files": {
-    "01_acceptance_tests.feature": "80599a084c1ce8957a4385f3cff85fae4e59690da3a439ef650c48aa8e892942",
-    "01_req_spec.md": "0bf03543226fcc234fec8b3017a8fb4f50c0798359b24ff22306d491ff89393f",
-    "02_system_design.md": "c5ba7702ac33cb7e8ecbd1a0f875e4c12f63b0b7f088c3de21938e4a116ef08a",
-    "02_system_tests.md": "002a61e1cb5f0f542784de9c2e2690754c23cca6d83d667d4f0efe5d3a0fc66a",
-    "03_architecture.md": "0a8a68c8b28adf4665fbc4e8972951d5a980038a9e78471dc99bc7d3e3806069",
+    "01_acceptance_tests.feature": "9da7ae5aad0ea46ca37dbbba2f105e423e4f822534a0c2a55ae81b72eb7046f0",
+    "01_req_spec.md": "efdfe354c6be31da1bd3d74bbab3b5d5f1afb7fd9d52cae30bbd78aceab05b3d",
+    "02_system_design.md": "49bffd9fa740d48a55274ea3ccb656ce3e5bf0c13d013b5980985fdc6ba55fac",
+    "02_system_tests.md": "75ee3d20ce9a08a24fdfeee4bdc6f8074e219818eca5aac504a5a3da9b29be96",
+    "03_architecture.md": "85556d1afbcaf01de28d71d5dee5b593a5abe9bc4a77b3bdb06d1a37b8101fc5",
     "03_integration_tests.md": "8aa90dc4f6859124f1401e45e12a6d8d33078da2b9192d80e0e23e12d386ccb3",
-    "04_detail_design.md": "4d1939a58bedfb2b7280c328694f1bb9e8e6bcc6ce8a35fa1cc1b4af328c83ed",
-    "04_unit_tests.md": "c542c29ba23a45718a6095514c1483d554208074bb7dcf3abe37ff58b3a99869"
+    "04_detail_design.md": "f9378fdf76e484ff890b442740ba3e767edcf236c0444c0cb0ff6e2564c6244f",
+    "04_unit_tests.md": "a15117148c3a0ba0338cebfbe070f86ec01b17367b1828af2bf1ab87383b3bfb"
   }
 }
