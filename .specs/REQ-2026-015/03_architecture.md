@@ -31,7 +31,7 @@ src/jtc_gov/
 
 ## 3. 振る舞い
 - **F01**: `_src_line` は `valid_open(repo, "base")` と `valid_open(repo, "head")` の両方を出す。同じなら 1 つ、違えば「base: … / head: …」。base が `origin/main` で、ローカルの `main` が先にあるとき、違いの理由は「未 push」の可能性があると 1 語添える [推論]。
-- **F02**: `format_status` は要件ごとに `req: 設計 ✔ › 承認 ✔ › テスト 3/4 › 完了 ▢`。待ちがあれば次の行に「待ち: あなたの承認」。`short_status` は開いている要件 1 つの同じ要約。
+- **F02**: `format_status` は従来の要件の行(「req: open / 有効 / ゲート 5」など)を変えずに、その下に `設計 ✔ › 承認 ✔ › テスト 3/4 › 完了 ▢` の 1 行を足す。待ちがあれば次の行に「待ち: あなたの承認」。承認ファイルが無く文書だけある要件は「req: 承認なし」の行から始める。`short_status` は、第 1 行(「…現在ゲート N」)の末尾に、開いている有効な要件 1 つの同じ進み具合を足す。
 - **F03**: `gov changes` は `req` を必須とし、`--base`・`--head` を `check` と同じに持つ。出力: 1 行目に承認の状態の変化、次に文書ごとに `名前 状態 +n −m`、続いて追加された決定。20 行を超えたら残りを「ほか N 件」。
 - **F04**: `gov approve REQ --state S`: 現在の `.specs/<REQ>/0[1-5]_*` を読み、`{"requirement", "state", "files": {名前: sha256}}` を、既存の書式(キー順・インデント 2・末尾に改行)で `approval.json` に書く。`S == open` で `DELIVERABLES` の 8 文書が欠けていれば、書かずに欠けた名前を出して終了コード 2。書いた後、`gov changes` と同じ要約を出す。
 - **F05**: `global_hook` の判定で、`merge-to-main.sh` を含むコマンドは `merge_ask`、`gov approve` を含むコマンドは「`<REQ>` の承認ファイルを `<state>` で作ります。詳細: gov changes `<REQ>`」の `ask` にする。確認の `ask` は、事実が取れなくても出す。
