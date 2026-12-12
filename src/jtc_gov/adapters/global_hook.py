@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from collections.abc import Iterable
@@ -9,7 +10,11 @@ from pathlib import Path
 from typing import Final, Literal, NoReturn
 
 from jtc_gov.adapters.claude_hook import EXIT_REJECT, WRITE_TOOLS, HookOutcome
+from jtc_gov.adapters.repo_git import GitRepo
+from jtc_gov.adapters.report import REQUIREMENT_DIR
 from jtc_gov.derive.git_commands import GitInvocation, parse_git_invocations
+from jtc_gov.derive.review import UNCHANGED, approval_change, design_changes
+from jtc_gov.domain.errors import RepoError
 
 EVENTS: Final = ("global-guard",)
 PROTECTED_BRANCHES: Final = ("main", "master")
@@ -29,6 +34,15 @@ ADD_ALL_DENIED: Final = "git add -A / --all / . は禁止です。パスを指�
 MERGE_DENIED: Final = "{branch} 上の git merge は禁止です。merge-to-main.sh を使ってください"
 PUSH_ASK: Final = "git push は利用者の指示があるときだけ行います"
 MERGE_SCRIPT_ASK: Final = "merge-to-main.sh は結果が変わるマージです。承認してください"
+MERGE_ASK: Final = "{branch} を main へ。承認の対象の文書 +{added} {minus}{removed} 行。承認: {approvals}。push 前なら戻せます。詳細: gov changes {req}"  # noqa: E501
+APPROVE_ASK: Final = "{req} の承認ファイルを {state} で作ります。詳細: gov changes {req}"
+APPROVE_FALLBACK: Final = "承認ファイルを作ります。承認してください"
+APPROVE_COMMAND: Final = "approve"
+GOV_NAME: Final = "gov"
+STATE_OPTION: Final = "--state"
+VALUE_OPTIONS: Final = (STATE_OPTION, "--base")
+MINUS: Final = "\N{MINUS SIGN}"
+MAIN_BRANCH: Final = "main"
 APPROVAL_ASK: Final = "approval.json は人間が作ります。承認してください"
 RANK: Final = {"allow": 0, "ask": 1, "deny": 2}
 
@@ -61,10 +75,43 @@ def decide_invocation(inv: GitInvocation, branch: str | None) -> Decision:
     return ALLOW
 
 
+def _words(command: str) -> list[str]:
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return []
+
+
+def _approve_ask(command: str) -> str | None:
+    words = _words(command)
+    index = next((i for i, w in enumerate(words) if w.rsplit("/", 1)[-1] == GOV_NAME), None)
+    if index is None or words[index + 1 : index + 2] != [APPROVE_COMMAND]:
+        return None
+    args = words[index + 2 :]
+    positional: list[str] = []
+    values: dict[str, str] = {}
+    skip = False
+    for i, arg in enumerate(args):
+        if skip:
+            skip = False
+        elif arg.partition("=")[0] in VALUE_OPTIONS:
+            name, equals, value = arg.partition("=")
+            skip = not equals
+            values[name] = value if equals else (args[i + 1] if i + 1 < len(args) else "")
+        elif not arg.startswith("-"):
+            positional.append(arg)
+    req, state = (positional[0] if positional else None), values.get(STATE_OPTION)
+    if not req or not state:
+        return APPROVE_FALLBACK
+    return APPROVE_ASK.format(req=req, state=state)
+
+
 def decide_command_text(command: str) -> Decision:
     decisions = []
     if MERGE_SCRIPT in command:
         decisions.append(Decision("ask", MERGE_SCRIPT_ASK))
+    if (approve := _approve_ask(command)) is not None:
+        decisions.append(Decision("ask", approve))
     if APPROVAL_NAME in command and WRITE_TOKENS.search(REDIRECT_TO_STREAM.sub("", command)):
         decisions.append(Decision("ask", APPROVAL_ASK))
     return strongest(decisions)
@@ -126,10 +173,53 @@ def _guard_invocation(cwd: Path, inv: GitInvocation) -> Decision:
     )
 
 
+def _merge_branch(command: str) -> str | None:
+    words = _words(command)
+    index = next((i for i, w in enumerate(words) if w.rsplit("/", 1)[-1] == MERGE_SCRIPT), None)
+    return words[index + 1] if index is not None and index + 1 < len(words) else None
+
+
+def _changed_requirements(repo: GitRepo) -> list[str]:
+    found = {
+        m.group(1)
+        for ref in ("base", "head")
+        for p in repo.list(ref)
+        if (m := REQUIREMENT_DIR.match(p))
+    }
+    return sorted(
+        r for r in found if approval_change(repo, r) != UNCHANGED or design_changes(repo, r)
+    )
+
+
+def merge_ask(command: str, cwd: str) -> str:
+    branch, root = _merge_branch(command), _toplevel(Path(cwd))
+    if branch is None or root is None:
+        return MERGE_SCRIPT_ASK
+    try:
+        repo = GitRepo(root, MAIN_BRANCH, branch)
+        reqs = _changed_requirements(repo)
+        changes = [c for r in reqs for c in design_changes(repo, r)]
+    except RepoError:
+        return MERGE_SCRIPT_ASK
+    if not reqs:
+        return MERGE_SCRIPT_ASK
+    approvals = " / ".join(f"{r} {approval_change(repo, r)}" for r in reqs)
+    return MERGE_ASK.format(
+        branch=branch,
+        added=sum(c.added for c in changes),
+        minus=MINUS,
+        removed=sum(c.removed for c in changes),
+        approvals=approvals,
+        req=reqs[0],
+    )
+
+
 def _guard_bash(cwd: Path, command: str) -> Decision:
+    text = decide_command_text(command)
+    if text.reason == MERGE_SCRIPT_ASK:
+        text = Decision("ask", merge_ask(command, str(cwd)))
     return strongest(
-        [decide_command_text(command)]
-        + [_guard_invocation(cwd, inv) for inv in parse_git_invocations(command)]
+        [text] + [_guard_invocation(cwd, inv) for inv in parse_git_invocations(command)]
     )
 
 

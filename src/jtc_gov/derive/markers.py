@@ -4,7 +4,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from jtc_gov.derive.hashing import sha256_hex
-from jtc_gov.domain.models import ParseFailure
+from jtc_gov.domain.gates import is_test_path
+from jtc_gov.domain.models import ParseFailure, Ref
+from jtc_gov.domain.repo import Repo
 
 _MARKER = "requirement"
 _COMPOUND = (ast.If, ast.Try, ast.TryStar, ast.With, ast.For, ast.While, ast.Match)
@@ -107,3 +109,13 @@ def test_functions(source: bytes) -> list[TestFunction] | ParseFailure:
         text = "\n".join(lines[first - 1 : end])
         result.append(TestFunction(name, marks.tags, marks.dynamic, sha256_hex(text.encode())))
     return result
+
+
+def tested_tags(repo: Repo, ref: Ref) -> set[str]:
+    tags: set[str] = set()
+    for path in repo.list(ref):
+        raw = repo.read(path, ref) if is_test_path(path) else None
+        funcs = test_functions(raw) if raw is not None else []
+        if not isinstance(funcs, ParseFailure):
+            tags |= {t for f in funcs for t in f.tags}
+    return tags
