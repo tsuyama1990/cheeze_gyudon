@@ -59,6 +59,21 @@ class Approval(BaseModel):
 
 
 @dataclass(frozen=True)
+class FileChange:
+    name: str
+    kind: Literal["追加", "変更", "削除"]
+    added: int
+    removed: int
+
+
+@dataclass(frozen=True)
+class Step:
+    name: str
+    mark: Literal["✔", "▢", "!"]
+    detail: str = ""
+
+
+@dataclass(frozen=True)
 class ParseFailure:
     reason: str
 

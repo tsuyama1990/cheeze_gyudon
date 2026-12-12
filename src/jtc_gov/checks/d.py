@@ -7,20 +7,10 @@ from jtc_gov.derive.approvals import (
     spec_tags,
     validity,
 )
-from jtc_gov.derive.markers import test_functions
-from jtc_gov.domain.gates import DELIVERABLES, GUARDED_PREFIX, SPEC_FILE, is_test_path
+from jtc_gov.derive.markers import tested_tags
+from jtc_gov.domain.gates import DELIVERABLES, GUARDED_PREFIX, SPEC_FILE
 from jtc_gov.domain.models import Approval, ApprovalState, Change, Finding, ParseFailure, Ref
 from jtc_gov.domain.repo import Repo
-
-
-def _tested_tags(repo: Repo) -> set[str]:
-    tags: set[str] = set()
-    for path in repo.list("head"):
-        raw = repo.read(path, "head") if is_test_path(path) else None
-        funcs = test_functions(raw) if raw is not None else []
-        if not isinstance(funcs, ParseFailure):
-            tags |= {t for f in funcs for t in f.tags}
-    return tags
 
 
 def _check_open(repo: Repo, approval: Approval) -> list[Finding]:
@@ -75,7 +65,7 @@ def _check_closed(repo: Repo, approval: Approval) -> list[Finding]:
     tags = spec_tags(repo, ref, req)
     if isinstance(tags, ParseFailure):
         return [*findings, Finding("D.c", f".specs/{req}", f"仕様が読めない: {tags.reason}")]
-    tested = _tested_tags(repo)
+    tested = tested_tags(repo, "head")
     return findings + [
         Finding("D.c", f".specs/{req}", f"{t} にテストがない") for t in sorted(tags - tested)
     ]

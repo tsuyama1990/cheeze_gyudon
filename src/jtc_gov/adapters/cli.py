@@ -11,10 +11,13 @@ import click
 
 from jtc_gov.adapters import agy_hook, claude_hook, global_hook
 from jtc_gov.adapters.repo_git import DEFAULT_BASE, WORKTREE, GitRepo, find_root
-from jtc_gov.adapters.report import findings_json, format_findings, format_status
+from jtc_gov.adapters.report import findings_json, format_changes, format_findings, format_status
 from jtc_gov.checks import run_all
+from jtc_gov.derive.hashing import sha256_hex
+from jtc_gov.derive.review import drafted
 from jtc_gov.domain.errors import RepoError
-from jtc_gov.domain.models import CheckResult, Finding
+from jtc_gov.domain.gates import APPROVAL_FILE, APPROVED_FILE_PATTERN, DELIVERABLES
+from jtc_gov.domain.models import ApprovalState, CheckResult, Finding
 from jtc_gov.domain.repo import Repo
 
 EXIT_OK = 0
@@ -83,6 +86,61 @@ def status(base: str, head: str) -> None:
         raise SystemExit(EXIT_UNEVALUATED) from e
     except Exception as e:
         click.echo(f"E.internal: {type(e).__name__}: {e}", err=True)
+        raise SystemExit(EXIT_UNEVALUATED) from e
+
+
+def _unknown(req: str) -> SystemExit:
+    click.echo(f"E.req: 要件 {req} の文書がない", err=True)
+    return SystemExit(EXIT_UNEVALUATED)
+
+
+@main.command()
+@click.argument("req")
+@_base_option
+@_head_option
+def changes(req: str, base: str, head: str) -> None:
+    """base から head への、承認の対象の文書の変更を出す。"""
+    try:
+        repo = _opener(base, head)()
+        if not drafted(repo, req):
+            raise _unknown(req)
+        click.echo(format_changes(repo, req))
+    except RepoError as e:
+        click.echo(f"E.repo: {e}", err=True)
+        raise SystemExit(EXIT_UNEVALUATED) from e
+
+
+def _approval_text(repo: Repo, req: str, state: str) -> str:
+    prefix = f".specs/{req}/"
+    names = sorted(
+        p.removeprefix(prefix)
+        for p in repo.list("head")
+        if p.startswith(prefix) and APPROVED_FILE_PATTERN.match(p.removeprefix(prefix))
+    )
+    missing = [n for d in DELIVERABLES for n in (d.design, d.test_spec) if n not in names]
+    if state == ApprovalState.OPEN and missing:
+        click.echo("E.approve: 文書が足りない: " + ", ".join(missing), err=True)
+        raise SystemExit(EXIT_UNEVALUATED)
+    files = {n: sha256_hex(repo.read(prefix + n, "head") or b"") for n in names}
+    body = {"requirement": req, "state": state, "files": files}
+    return json.dumps(body, indent=2, ensure_ascii=False) + "\n"
+
+
+@main.command()
+@click.argument("req")
+@click.option("--state", type=click.Choice([s.value for s in ApprovalState]), required=True)
+@_base_option
+def approve(req: str, state: str, base: str) -> None:
+    """承認ファイルを、現在の文書から作る。"""
+    try:
+        repo = _opener(base, WORKTREE)()
+        if not drafted(repo, req):
+            raise _unknown(req)
+        text = _approval_text(repo, req, state)
+        (find_root(Path.cwd()) / ".specs" / req / APPROVAL_FILE).write_text(text, encoding="utf-8")
+        click.echo(format_changes(repo, req))
+    except RepoError as e:
+        click.echo(f"E.repo: {e}", err=True)
         raise SystemExit(EXIT_UNEVALUATED) from e
 
 
