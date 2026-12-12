@@ -43,7 +43,7 @@ s4 のテストは `tests/`、s5 の実装は `src/` に出る(`.specs/` の外)
 - 依存の向き: `pipeline` は `jtc_gov` の他の部分を import しない [原典: REQ-2026-010 02_system_design §3]。
 
 ## 4. 起動の仕組み
-- 入口は `python -m jtc_gov.pipeline <run|status|list> ...`(F08)。対象リポジトリは `--root` で渡す(F01)。
+- 入口は `python -m jtc_gov.pipeline.cli <run|check|status|list> ...`(F08)。対象リポジトリは `--root` で渡す(F01)。
 - 工程の定義(入力・出力・関門・スキル)は `pipeline.toml` に置く。パスと調整値はここだけ。
 - 子プロセスの `claude -p` は、環境変数から親のセッション情報を外し、`--strict-mcp-config` と `--setting-sources` で、ユーザー設定を読まない形にする。工程ごとのツールの許可を境界とし、テストする [推論: レビュー指摘。PoC の `launch.py` の引数を確かめてから決める]。
 - 実行記録の CSV に追記する(F06)。
