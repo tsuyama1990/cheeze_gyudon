@@ -4,7 +4,7 @@
   "files": {
     "01_acceptance_tests.feature": "6873ada09ec6e08e223087640e2ffbbb051bbc19ff9e18dffc4317c78852fa7c",
     "01_req_spec.md": "8792ef20aae08b9499543873d4f44056ccfe53f881620b400bdaf5ca2e424fea",
-    "02_system_design.md": "fda1d445faa63690f167d555eaff8630da7111e31d5820e808ce7989036e630b",
+    "02_system_design.md": "3246f19a2fe6deabdf2daa74d5dba0c8eba592cd26aa5b7f2a371a7be048db48",
     "02_system_tests.md": "4a90b3c31f29f0708a050ced1d946a9b9277b7527e72c542d74f21381034c5fd",
     "03_architecture.md": "220a9bae9e32a251250773fe41f297a12f9b0f086f7baf860de4cfecf5bd8265",
     "03_integration_tests.md": "91b5d19a907bce1b8dcbca0d09fe153a68aabd326d3bdbccfbe992f6da3b9ec0",
