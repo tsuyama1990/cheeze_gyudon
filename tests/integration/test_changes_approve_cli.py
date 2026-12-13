@@ -52,7 +52,7 @@ def test_changes_rejects_an_unknown_requirement_and_a_bad_ref(
 
 
 @pytest.mark.requirement("REQ-2026-015-F04")
-@pytest.mark.spec("L2-I08", "L2-I09", "L1-E06")
+@pytest.mark.spec("L2-I08", "L2-I09", "L1-E06", "L3-U14")
 def test_approve_open_writes_the_approval_in_the_existing_format(
     root: Path,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
@@ -70,7 +70,7 @@ def test_approve_open_writes_the_approval_in_the_existing_format(
 
 
 @pytest.mark.requirement("REQ-2026-015-F04")
-@pytest.mark.spec("L2-I08", "L1-E07")
+@pytest.mark.spec("L2-I08", "L1-E07", "L3-U15")
 def test_approve_open_refuses_missing_documents(
     root: Path,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
@@ -99,7 +99,7 @@ def test_approve_closed_and_withdrawn_need_no_complete_set(
 
 
 @pytest.mark.requirement("REQ-2026-015-F04")
-@pytest.mark.spec("L2-I08")
+@pytest.mark.spec("L2-I08", "L3-U15")
 def test_approve_unknown_requirement_and_bad_state(
     root: Path,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
