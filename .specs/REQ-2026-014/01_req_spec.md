@@ -42,4 +42,4 @@ PoC リポジトリ(3tier-ai-dev2、枝 `design/v4-minimal`)の進め方を、�
 - **[REQ-2026-014-F08] CLI**: 入口は `python -m` で呼ぶコマンド 1 つ(工程の起動・状態・一覧)。常駐させない。
 
 ## 5. 完了の定義
-[02_system_design.md](02_system_design.md) §6 の確認と、§7 の効果の測定を終えること。
+[02_system_design.md](02_system_design.md) §6 の確認を終えること。§7 の効果の測定は別の要件で行う(DEC-100)。
