@@ -1,0 +1,14 @@
+{
+  "requirement": "REQ-2026-017",
+  "state": "open",
+  "files": {
+    "01_acceptance_tests.feature": "94823f1f53d1797443a29e6d7a847c1c3ea13801f3c47b1a9898c0b3482e5d59",
+    "01_req_spec.md": "b3d08249ffd0e9330e7b1917c735acaaa4c2efebe4bec1b13f122ff58c704691",
+    "02_system_design.md": "e3312c6f755ce86880d3527031d5a56c1496d2da9e6e54749c25fad368f22297",
+    "02_system_tests.md": "e1ee59a91abfd62719ab078643ba5ef5c598ccab076c76d5b7f318c1653581b1",
+    "03_architecture.md": "13ae66f9d78bcca370d138e3f0284e392bdbe60877a9acd20daf1997a0939363",
+    "03_integration_tests.md": "24801ea432faf2e19decfe856185ae1f289cbe2c07f0b7b8f82bcf79ef3211c7",
+    "04_detail_design.md": "cdbc7bb08105948ae6cc0c99e44b0d8802ee1322c22b4ff5f9994a9ad95bc03a",
+    "04_unit_tests.md": "853fccc80bfce40d9c434ad4a4d9c407ee23d49f2add5af5cab0ff46ff95e580"
+  }
+}
