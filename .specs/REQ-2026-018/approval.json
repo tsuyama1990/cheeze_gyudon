@@ -1,6 +1,6 @@
 {
   "requirement": "REQ-2026-018",
-  "state": "open",
+  "state": "closed",
   "files": {
     "01_acceptance_tests.feature": "ebb988ba7b7c715ab62f3360e34c9ce76d290eb2615f457e5af5008081295394",
     "01_req_spec.md": "730352cfa499384ca565805d9d4779d0ade5486b10348985140476f6b722785d",
