@@ -37,6 +37,6 @@ tests/reviews/                    (新規: 種入れ集とその説明。F04)
 ## 3. 振る舞い
 - **F01**: `scripts/gate.sh` の `BASE` の既定を `main` にする(`GATE_BASE` は残す)。CI は `GATE_BASE` を明示するので変わらない [原典: gate_pipeline.yml]。フック・CLI は `DEFAULT_BASE` を使う。`main` が無い(新規リポジトリなど)ときは、今の `RepoError` の流れに入る。
 - **F02**: 書き込みは `approve` の書き込みと同じ関数を使う(新しい書き方を作らない)。gate の実行は、`GATE_BASE` を変えずに今のとおり。
-- **F03**: `review` は `approval = "none"` の工程(承認が無いときの査読)。出力は `.specs/<REQ>/review.md`。形式の検査(`rv`): 節 `Verdict`、観点の見出し `## C01 ...`、各観点に `Status`(`ok`/`ng`)と `Evidence`。承認ファイルは、runner の改変検査が守る(REQ-2026-014)。
+- **F03**: `review` は `approval = "any"` の工程(承認の有無を問わない。設計を直した後の再承認の前にも査読するため)。出力は `.specs/<REQ>/review.md`。形式の検査(`rv`): 節 `Verdict`、観点の見出し `## C01 ...`、各観点に `Status`(`ok`/`ng`)と `Evidence`。承認ファイルは、runner の改変検査が守る(REQ-2026-014)。
 - **F04**: 種入れ集 `tests/reviews/` は、`<case>/` の下に、設計 8 文書と `case.toml`(`expected`、`defect` の種類)。評価は、各 case を一時ディレクトリに写して `review` の起動(`launcher`)を `runs` 回行い、`review.md` を `verdict` で読む。本物のモデルを呼ぶのは、手動の行(L1-M01)だけ。テストは偽の `claude`。
 - 観点(`skills/review.md` に書く): C01 追跡の抜け、C02 文書間の数字の不整合、C03 根拠の種類の欠落、C04 過去の決定を変えるのに「見直し」と書かない、C05 範囲外の機能の混入、C06 設計と配置の不一致、C07 異常系・境界のテストの欠落、C08 要件に紐づかない抽象化(YAGNI)、C09 完了した要件のテストとの衝突(その要件のテストの期待値を変えるのに、置き換えの宣言が無い)。

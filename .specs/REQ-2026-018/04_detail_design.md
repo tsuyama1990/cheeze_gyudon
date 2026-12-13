@@ -49,7 +49,7 @@ def render(rep: Report, limits: dict[str, float]) -> str
 - `review-eval --cases <dir>`: `<dir>/<case>/case.toml` を読み、各 case を一時ディレクトリに写し、`review` の起動を `[review_eval] runs` 回行い、`verdict` を読み、`render(report(runs), limits)` を出す。
 
 ### 7. `pipeline/pipeline.toml` と `skills/review.md`
-- 工程 `review`: `approval = "none"`、`outputs = [".specs/<REQ>/review.md"]`、関門は `check rv`。`model` は既定のまま。形式 `rv`: `sections = ["Verdict"]`、`item_heading = '^## (C\d{2}) \S'`、`fields = ["Status", "Evidence"]`。
+- 工程 `review`: `approval = "any"`、`outputs = [".specs/<REQ>/review.md"]`、関門は `check rv`。`model` は既定のまま。形式 `rv`: `sections = ["Verdict"]`、`item_heading = '^## (C\d{2}) \S'`、`fields = ["Status", "Evidence"]`。
 - `skills/review.md`: 観点 C01〜C09 の定義、出力の形、「根拠の無い指摘は書かない」「承認ファイルに触れない」。
 
 ### 8. `derive/closing.py` の追加(F05)
