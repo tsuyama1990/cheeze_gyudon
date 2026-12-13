@@ -13,3 +13,7 @@
 | L3-U07 | `next_decision_id` | 表の外の「DEC-999」(行頭が `\| DEC-` でない) | 数えない | F02 |
 | L3-U08 | `decision_row` | 前の状態あり / `None` | 「open→closed」/「無→open」。改行なし | F02 |
 | L3-U09 | `approve`(記録) | 拒否(7 文書) / 成功 | 拒否は何も足さない / 成功は 1 行足す | F02 |
+| L3-U10 | `merge_is_low_risk` | `.specs/` と `tests/` だけの変更 | `True` | F03 |
+| L3-U11 | `merge_is_low_risk` | `src/` のファイル / どこかの `approval.json` を含む | `False` | F03 |
+| L3-U12 | `merge_is_low_risk` | 枝なし / `RepoError` | `False` | F03 |
+| L3-U13 | `_guard_bash` | 低リスク / そうでない | `allow` / `ask` | F03 |

@@ -12,3 +12,6 @@
 | L2-I05 | `gov approve`: 他の要件に DEC-085 まである | 足した行は DEC-086 | F02 |
 | L2-I06 | `gov approve`: 断られた(open で 7 文書) | 終了コード 2。`decisions.md` は変わらない | F02 |
 | L2-I07 | `gov approve` を続けて 2 回(open、closed) | 2 行。番号は増え、前の行は変わらない | F02 |
+| L2-I08 | `merge_is_low_risk`: `.specs/` だけ / `src/` を含む / `approval.json` を含む / `tests/` だけ | `True` / `False` / `False` / `True` | F03 |
+| L2-I09 | `merge_is_low_risk`: 枝が無い / 引数が無い / git の外 | いずれも `False` | F03 |
+| L2-I10 | `global-guard`: 低リスクの枝 / `src/` を変える枝 / 他のコマンド | allow / `ask` / 今までと同じ | F03 |
