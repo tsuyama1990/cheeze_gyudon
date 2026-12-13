@@ -41,6 +41,24 @@ Feature: 人の確認を減らす
 
   # [REQ-2026-018-F04]
   Scenario: 査読者の評価が表になる
-    Given 種入れ 8 件と欠陥なし 5 件
+    Given 種入れ 9 件と欠陥なし 5 件
     When 評価を実行する
     Then 見逃し率・誤指摘率・安定性・費用・時間が、置き換えの条件と並んで出る
+
+  # [REQ-2026-018-F05]
+  Scenario: 取り下げた要件は、文書が変わっていなければ再開できる
+    Given 承認が withdrawn で、記録されたハッシュが現在の文書と一致する要件
+    When 利用者が gov reopen を実行する
+    Then 承認が open になる
+
+  # [REQ-2026-018-F05]
+  Scenario: 文書が変わっていれば再開せず、変わった文書を挙げる
+    Given 承認が withdrawn で、設計文書が 1 つ変わっている要件
+    When 利用者が gov reopen を実行する
+    Then 承認は変わらず、変わった文書が示される
+
+  # [REQ-2026-018-F05]
+  Scenario: closed と withdrawn の承認の実行は確認を出さない
+    Given グローバルフックが gov approve を見る
+    When 状態が closed または withdrawn
+    Then 確認は出ず、open のときだけ確認が出る
