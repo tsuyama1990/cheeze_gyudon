@@ -7,7 +7,8 @@ from jtc_gov.domain.errors import RepoError
 from jtc_gov.domain.models import Change, Ref, Status
 
 WORKTREE = "worktree"
-DEFAULT_BASE = "origin/main"
+DEFAULT_BASE = "main"
+PUSH_BASE = "origin/main"
 _GITLINK_MODE = b"160000"
 _STATUS: dict[str, Status] = {"A": "added", "M": "modified", "T": "modified", "D": "deleted"}
 

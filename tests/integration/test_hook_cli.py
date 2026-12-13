@@ -97,7 +97,7 @@ def test_missing_origin_main_is_fetched_once(repo: Path) -> None:
     for path, data in {"doc/x.md": b"d"}.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
         (repo / path).write_bytes(data)
-    assert hook(repo, "pre-tool-use", bash("git commit -m x")) == (0, "", "")
+    assert hook(repo, "pre-tool-use", bash("git push")) == (0, "", "")
     assert git(repo, "rev-parse", "--verify", "origin/main")
 
 
@@ -106,7 +106,7 @@ def test_missing_origin_main_is_fetched_once(repo: Path) -> None:
 def test_unreachable_base_fails_open_with_a_warning(tmp_path: Path) -> None:
     git(tmp_path, "init", "-q", "-b", "main")
     commit(tmp_path, README)
-    code, _, err = hook(tmp_path, "pre-tool-use", bash("git commit -m x"))
+    code, _, err = hook(tmp_path, "pre-tool-use", bash("git push"))
     assert code == 0
     assert "検査を実行できませんでした" in err
 

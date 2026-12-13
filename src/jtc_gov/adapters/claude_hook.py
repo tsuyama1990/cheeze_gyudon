@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal, NoReturn
 
-from jtc_gov.adapters.repo_git import DEFAULT_BASE, WORKTREE, GitRepo
+from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo
 from jtc_gov.adapters.report import format_findings, short_status
 from jtc_gov.checks import run_all
 from jtc_gov.derive.approvals import valid_open
@@ -112,8 +112,10 @@ def handle(
 
 
 def open_repo(root: Path, head: str) -> Repo:
-    try:
+    if head != HEAD_COMMIT:
         return GitRepo(root, DEFAULT_BASE, head)
+    try:
+        return GitRepo(root, PUSH_BASE, head)
     except RepoError:
         done = subprocess.run(  # noqa: S603
             ["git", "-C", str(root), "fetch", "origin", "main"],  # noqa: S607
@@ -123,7 +125,7 @@ def open_repo(root: Path, head: str) -> Repo:
         )
         if done.returncode != 0:
             raise
-        return GitRepo(root, DEFAULT_BASE, head)
+        return GitRepo(root, PUSH_BASE, head)
 
 
 def main(event: str) -> NoReturn:

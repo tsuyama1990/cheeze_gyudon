@@ -87,7 +87,7 @@ def test_gate_base_reaches_diff_cover_and_gov_check(sandbox: Path) -> None:
     assert "--compare-branch=origin/release" in diff_cover
     assert "origin/release" in gov
     _, default_calls = run_gate(sandbox)
-    assert "origin/main" in next(c for c in default_calls if c.startswith("gov"))
+    assert "--base main" in next(c for c in default_calls if c.startswith("gov"))
 
 
 @pytest.mark.requirement("REQ-2026-010-F04")

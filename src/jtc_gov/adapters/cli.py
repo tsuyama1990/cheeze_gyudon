@@ -12,7 +12,7 @@ import click
 
 from jtc_gov.adapters import agy_hook, ask_log, claude_hook, global_hook
 from jtc_gov.adapters.merge_history import merges
-from jtc_gov.adapters.repo_git import DEFAULT_BASE, WORKTREE, GitRepo, find_root
+from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo, find_root
 from jtc_gov.adapters.report import findings_json, format_changes, format_findings, format_status
 from jtc_gov.checks import run_all
 from jtc_gov.derive.hashing import sha256_hex
@@ -294,10 +294,10 @@ def _ci_calls_gate(root: Path) -> DoctorItem:
 
 def _origin_main(root: Path) -> DoctorItem:
     try:
-        GitRepo(root, DEFAULT_BASE, "HEAD")
+        GitRepo(root, PUSH_BASE, "HEAD")
     except RepoError as e:
-        return DoctorItem(f"{DEFAULT_BASE} が解決できる", ok=False, detail=str(e))
-    return DoctorItem(f"{DEFAULT_BASE} が解決できる", ok=True)
+        return DoctorItem(f"{PUSH_BASE} が解決できる", ok=False, detail=str(e))
+    return DoctorItem(f"{PUSH_BASE} が解決できる", ok=True)
 
 
 CHECKS: tuple[Callable[[Path], DoctorItem], ...] = (
