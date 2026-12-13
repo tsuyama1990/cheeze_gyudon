@@ -1,0 +1,78 @@
+# One launch per stage, each with only its own skill. Paths, models, tools and gates are decided here only.
+# "<REQ>" in a path is replaced by the requirement ID. Stage outputs are removed before the launch.
+
+[defaults]
+model = "haiku"
+tools = ["Read", "Glob", "Grep", "Write", "Edit", "Bash"]
+gate = ["bash", "scripts/gate.sh"]
+gate_runs = 3
+approval = "open"   # "open": the stage needs an open approval; "none": the stage needs no approval file yet
+outputs = []
+
+[stages.s1]
+spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/02_system_design.md", ".specs/<REQ>/02_system_tests.md"]
+outputs = [".specs/<REQ>/01_acceptance_tests.feature"]
+gate = ["python", "-m", "jtc_gov.pipeline", "check", "at", ".specs/<REQ>/01_acceptance_tests.feature"]
+skill = "s1-acceptance.md"
+approval = "none"
+
+[stages.s2]
+spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/01_acceptance_tests.feature",
+        ".specs/<REQ>/02_system_design.md", ".specs/<REQ>/02_system_tests.md"]
+outputs = [".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md"]
+gate = ["bash", "-c", "python -m jtc_gov.pipeline check arch .specs/<REQ>/03_architecture.md && python -m jtc_gov.pipeline check it .specs/<REQ>/03_integration_tests.md"]
+skill = "s2-basic-design.md"
+approval = "none"
+
+[stages.s3]
+spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/01_acceptance_tests.feature",
+        ".specs/<REQ>/02_system_design.md", ".specs/<REQ>/02_system_tests.md",
+        ".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md"]
+outputs = [".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
+gate = ["bash", "-c", "python -m jtc_gov.pipeline check dd .specs/<REQ>/04_detail_design.md && python -m jtc_gov.pipeline check ut .specs/<REQ>/04_unit_tests.md"]
+skill = "s3-detailed-design.md"
+approval = "none"
+
+[stages.s4]
+spec = [".specs/<REQ>/01_acceptance_tests.feature", ".specs/<REQ>/02_system_tests.md",
+        ".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md",
+        ".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
+skill = "s4-tests.md"
+
+[stages.s5]
+spec = [".specs/<REQ>/01_acceptance_tests.feature", ".specs/<REQ>/02_system_tests.md",
+        ".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md",
+        ".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
+skill = "s5-implement.md"
+
+[paths]
+runs_csv = "logs/pipeline/runs.csv"
+prompts_dir = "logs/pipeline/prompts"
+
+[exit]
+refused = 2
+spec_changed = 3
+
+[claude]
+bin = "claude"
+permission_mode = "acceptEdits"
+setting_sources = ["project", "local"]
+launch_flags = ["--strict-mcp-config", "--disable-slash-commands", "--exclude-dynamic-system-prompt-sections"]
+env_remove = ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT"]
+[claude.env]
+CLAUDE_CODE_DISABLE_CLAUDE_MDS = "1"
+CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1"
+
+# Artifact formats. item_heading: regex of one item's heading (group 1 = ID); fields: "- <Field>:" lines each item needs;
+# sections: "## ..." headings the document needs; subsections: "### ..." headings each item needs.
+[formats.arch]
+sections = ["1. Modules", "2. Contracts"]
+[formats.it]
+item_heading = '^## (L2-I\d+) \S'
+fields = ["Covers", "Modules", "Precondition", "Action", "Expected"]
+[formats.dd]
+item_heading = '^## (DD-\w+)'
+subsections = ["Signature", "Rules", "Errors", "Examples"]
+[formats.ut]
+item_heading = '^## (L3-U\d+) \S'
+fields = ["Parent", "Basis", "Precondition", "Action", "Expected"]
