@@ -2,6 +2,7 @@ import difflib
 import json
 import os
 import re
+import subprocess
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from jtc_gov.adapters.merge_history import merges
 from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo, find_root
 from jtc_gov.adapters.report import findings_json, format_changes, format_findings, format_status
 from jtc_gov.checks import run_all
+from jtc_gov.derive.closing import blockers, reopen_blockers
 from jtc_gov.derive.hashing import sha256_hex
 from jtc_gov.derive.review import drafted
 from jtc_gov.derive.stats import rows
@@ -127,20 +129,29 @@ def stats() -> None:
         click.echo(f"{row.req}\t{row.hours:.1f}\t{row.merges}\t{asks}")
 
 
-def _approval_text(repo: Repo, req: str, state: str) -> str:
+def _current_hashes(repo: Repo, req: str) -> dict[str, str]:
     prefix = f".specs/{req}/"
     names = sorted(
         p.removeprefix(prefix)
         for p in repo.list("head")
         if p.startswith(prefix) and APPROVED_FILE_PATTERN.match(p.removeprefix(prefix))
     )
-    missing = [n for d in DELIVERABLES for n in (d.design, d.test_spec) if n not in names]
+    return {n: sha256_hex(repo.read(prefix + n, "head") or b"") for n in names}
+
+
+def _approval_text(repo: Repo, req: str, state: str) -> str:
+    files = _current_hashes(repo, req)
+    missing = [n for d in DELIVERABLES for n in (d.design, d.test_spec) if n not in files]
     if state == ApprovalState.OPEN and missing:
         click.echo("E.approve: 文書が足りない: " + ", ".join(missing), err=True)
         raise SystemExit(EXIT_UNEVALUATED)
-    files = {n: sha256_hex(repo.read(prefix + n, "head") or b"") for n in names}
     body = {"requirement": req, "state": state, "files": files}
     return json.dumps(body, indent=2, ensure_ascii=False) + "\n"
+
+
+def _write_approval(repo: Repo, req: str, state: str) -> None:
+    text = _approval_text(repo, req, state)
+    (find_root(Path.cwd()) / ".specs" / req / APPROVAL_FILE).write_text(text, encoding="utf-8")
 
 
 @main.command()
@@ -153,12 +164,62 @@ def approve(req: str, state: str, base: str) -> None:
         repo = _opener(base, WORKTREE)()
         if not drafted(repo, req):
             raise _unknown(req)
-        text = _approval_text(repo, req, state)
-        (find_root(Path.cwd()) / ".specs" / req / APPROVAL_FILE).write_text(text, encoding="utf-8")
+        _write_approval(repo, req, state)
         click.echo(format_changes(repo, req))
     except RepoError as e:
         click.echo(f"E.repo: {e}", err=True)
         raise SystemExit(EXIT_UNEVALUATED) from e
+
+
+GATE_COMMAND: Final = ("bash", "scripts/gate.sh")
+DECISIONS_FILE: Final = "decisions.md"
+EXIT_BLOCKED = 1
+
+
+def _recorded(root: Path, req: str) -> tuple[str | None, dict[str, str]]:
+    try:
+        data = json.loads((root / ".specs" / req / APPROVAL_FILE).read_text(encoding="utf-8"))
+        return str(data["state"]), dict(data["files"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, {}
+
+
+def _refuse(reasons: list[str]) -> SystemExit:
+    for reason in reasons:
+        click.echo(f"E.blocked: {reason}", err=True)
+    return SystemExit(EXIT_BLOCKED)
+
+
+@main.command()
+@click.argument("req")
+def close(req: str) -> None:
+    """条件(open・完了の決定・gate)を満たすとき、承認を closed にする。"""
+    root = find_root(Path.cwd())
+    state, _ = _recorded(root, req)
+    try:
+        decisions = (root / ".specs" / req / DECISIONS_FILE).read_text(encoding="utf-8")
+    except OSError:
+        decisions = None
+    gate = subprocess.run(GATE_COMMAND, cwd=root, check=False)  # noqa: S603
+    reasons = blockers(state, decisions, req, gate.returncode)
+    if reasons:
+        raise _refuse(reasons)
+    _write_approval(_opener(DEFAULT_BASE, WORKTREE)(), req, ApprovalState.CLOSED)
+    click.echo(f"{req}: closed")
+
+
+@main.command()
+@click.argument("req")
+def reopen(req: str) -> None:
+    """withdrawn の承認を、文書が変わっていないときだけ open に戻す。"""
+    root = find_root(Path.cwd())
+    state, recorded = _recorded(root, req)
+    repo = _opener(DEFAULT_BASE, WORKTREE)()
+    reasons = reopen_blockers(state, recorded, _current_hashes(repo, req))
+    if reasons:
+        raise _refuse(reasons)
+    _write_approval(repo, req, ApprovalState.OPEN)
+    click.echo(f"{req}: open")
 
 
 SETTINGS_PATH = Path(".claude/settings.json")

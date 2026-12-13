@@ -7,6 +7,8 @@ from typing import Any
 REQ_PLACEHOLDER = "<REQ>"
 PYTHON_PLACEHOLDER = "<PYTHON>"
 ENV_KEY = "env"
+REVIEW_EVAL_KEY = "review_eval"
+LIMIT_KEYS = ("miss_rate", "false_alarm_rate", "stability")
 
 
 class ConfigError(Exception):
@@ -37,6 +39,13 @@ class Format:
 
 
 @dataclass(frozen=True)
+class ReviewEval:
+    req: str
+    runs: int
+    limits: dict[str, float]
+
+
+@dataclass(frozen=True)
 class Config:
     stages: dict[str, Stage]
     formats: dict[str, Format]
@@ -50,6 +59,7 @@ class Config:
     env_remove: tuple[str, ...]
     exit_refused: int
     exit_spec_changed: int
+    review_eval: ReviewEval
 
 
 def _table(parent: dict[str, Any], key: str) -> dict[str, Any]:
@@ -108,6 +118,15 @@ def _format(table: dict[str, Any]) -> Format:
     )
 
 
+def _review_eval(table: dict[str, Any]) -> ReviewEval:
+    limits = {
+        key: float(table[key]) for key in LIMIT_KEYS if isinstance(table.get(key), (int, float))
+    }
+    if set(limits) != set(LIMIT_KEYS):
+        raise ConfigError(REVIEW_EVAL_KEY)
+    return ReviewEval(_str(table, "req"), _int(table, "runs"), limits)
+
+
 def load(path: Path) -> Config:
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
     defaults = _table(raw, "defaults")
@@ -131,6 +150,7 @@ def load(path: Path) -> Config:
         env_remove=_strs(claude, "env_remove"),
         exit_refused=_int(exits, "refused"),
         exit_spec_changed=_int(exits, "spec_changed"),
+        review_eval=_review_eval(_table(raw, "review_eval")),
     )
 
 

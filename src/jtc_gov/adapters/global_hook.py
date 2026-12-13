@@ -43,6 +43,7 @@ HEAD: Final = "HEAD"
 APPROVE_ASK: Final = "{req} の承認ファイルを {state} で作ります。詳細: gov changes {req}"
 APPROVE_FALLBACK: Final = "承認ファイルを作ります。承認してください"
 APPROVE_COMMAND: Final = "approve"
+ASKED_STATE: Final = "open"
 GOV_NAME: Final = "gov"
 STATE_OPTION: Final = "--state"
 VALUE_OPTIONS: Final = (STATE_OPTION, "--base")
@@ -106,6 +107,8 @@ def _approve_ask(command: str) -> str | None:
     req, state = (positional[0] if positional else None), values.get(STATE_OPTION)
     if not req or not state:
         return APPROVE_FALLBACK
+    if state != ASKED_STATE:
+        return None
     return APPROVE_ASK.format(req=req, state=state)
 
 
