@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tomllib
@@ -12,6 +13,7 @@ from jtc_gov.pipeline.config import Config
 CASE_FILE: Final = "case.toml"
 OK: Final = "OK"
 NG: Final = "NG"
+OWN_ID: Final = re.compile(r"\[(REQ-\d{4}-\d{3})\]")
 GIT_USER: Final = ("-c", "user.name=review-eval", "-c", "user.email=review-eval@localhost")
 
 
@@ -99,9 +101,13 @@ def run_case(cfg: Config, case: Case, source: Path, work: Path) -> Run:
     shutil.rmtree(work, ignore_errors=True)
     specs = work / ".specs" / req
     specs.mkdir(parents=True)
-    for doc in source.iterdir():
-        if doc.name != CASE_FILE:
-            shutil.copy(doc, specs / doc.name)
+    docs = [doc for doc in source.iterdir() if doc.name != CASE_FILE]
+    own = OWN_ID.search((source / "01_req_spec.md").read_text(encoding="utf-8"))
+    for doc in docs:
+        text = doc.read_text(encoding="utf-8")
+        (specs / doc.name).write_text(
+            text.replace(own.group(1), req) if own else text, encoding="utf-8"
+        )
     _git(work, "init", "-q")
     _git(work, "add", ".specs")
     _git(work, "commit", "-q", "-m", case.name)
