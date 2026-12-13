@@ -1,10 +1,11 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from jtc_gov.adapters.global_hook import APPROVE_FALLBACK, decide_command_text
 from jtc_gov.derive.closing import blockers, reopen_blockers
-from jtc_gov.pipeline import config, evaluate, review
+from jtc_gov.pipeline import config, evaluate, review, runner
 from jtc_gov.pipeline.cli import CONFIG_PATH
 from jtc_gov.pipeline.evaluate import Case, Report, Run
 from tests.support.review_docs import review_text
@@ -170,3 +171,27 @@ def test_only_opening_asks() -> None:
     assert decide_command_text(f"gov approve {REQ} --state closed").kind == "allow"
     assert decide_command_text(f"gov approve {REQ} --state withdrawn").kind == "allow"
     assert decide_command_text("gov approve").reason == APPROVE_FALLBACK
+
+
+@pytest.mark.requirement("REQ-2026-018-F04")
+@pytest.mark.spec("L3-U10")
+def test_a_case_is_reviewed_under_the_evaluation_requirement_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "case"
+    source.mkdir()
+    (source / "case.toml").write_text('expected = "PASS"\ndefect = "none"\n', encoding="utf-8")
+    (source / "01_req_spec.md").write_text("# [REQ-2026-017] t\n- [REQ-2026-017-F01]\n", "utf-8")
+    seen: list[str] = []
+
+    def fake_stage(_cfg: object, _name: str, _req: str, work: Path) -> object:
+        seen.append((work / ".specs" / REQ / "01_req_spec.md").read_text(encoding="utf-8"))
+        return SimpleNamespace(cost_usd=0.0, seconds=0.0)
+
+    monkeypatch.setattr(runner, "run_stage", fake_stage)
+    monkeypatch.setattr(review, "verdict", lambda _path, _fmt: "PASS")
+    cfg = config.load(CONFIG_PATH)
+    run = evaluate.run_case(cfg, CLEAN, source, tmp_path / "work")
+    assert run.verdict == "PASS"
+    assert "REQ-2026-017" not in seen[0]
+    assert f"[{REQ}-F01]" in seen[0]
