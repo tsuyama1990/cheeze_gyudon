@@ -3,12 +3,12 @@
   "state": "open",
   "files": {
     "01_acceptance_tests.feature": "ebb988ba7b7c715ab62f3360e34c9ce76d290eb2615f457e5af5008081295394",
-    "01_req_spec.md": "01ac887767e613310d37fb95d3f97e3fa68b77838ba9c541548bf8145822d448",
+    "01_req_spec.md": "730352cfa499384ca565805d9d4779d0ade5486b10348985140476f6b722785d",
     "02_system_design.md": "366a73586149db92b90d271cb94b4f627eba2c6e7002aaf159336a9a3b7bc3de",
     "02_system_tests.md": "e615c1f1e57eb7e3e0ba2f0a0f1ebe9748347426a7d0b22e99484f03a0f9ccb8",
-    "03_architecture.md": "b5322665d646accc129834756252b1e8c52936e18f3c57b2c6a4b6f9fd714ac2",
+    "03_architecture.md": "3275f115b88814309bca618451f7eb05d20e9abb9beec045b9466544902bf191",
     "03_integration_tests.md": "8951edc25a856c977a352ed34a0ca1c03003e7f0b071e1cc4e015a594f0a2fcc",
-    "04_detail_design.md": "69e8695f8b36a820e639c093b7017f480e2764581d096f0b47d167cf33f16b75",
+    "04_detail_design.md": "35adde7e51683eea75dd13943756e05ddc061f4d029fdbeb7f98255d8c934033",
     "04_unit_tests.md": "4f444b8e2eb59d065a09a02361a870c4ce4da404f09cb52eb75fc6d3e86f14d5"
   }
 }
