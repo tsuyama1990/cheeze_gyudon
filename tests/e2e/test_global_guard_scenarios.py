@@ -65,13 +65,12 @@ def test_approval_writes_ask_and_reads_pass(repos: tuple[Path, Path]) -> None:
 
 
 @pytest.mark.requirement("REQ-2026-011-F05")
-def test_push_and_the_merge_script_ask(repos: tuple[Path, Path]) -> None:
+def test_push_asks(repos: tuple[Path, Path]) -> None:
     """L1-E13"""
     _, b = repos
     for command in (
         "git push",
         f"git -C {b} push origin x",
-        "~/.claude/bin/merge-to-main.sh a m.md",
     ):
         code, out, _ = hook(bash(b, command))
         assert code == 0

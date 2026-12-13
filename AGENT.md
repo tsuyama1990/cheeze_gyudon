@@ -16,7 +16,7 @@ Common rules. The same table is in every repository; change all copies together 
 | R07 | The gate passes before merge. | merge script; CI |
 | R08 | The merge message states requirement → evidence. | merge script (message check) |
 | R09 | Push only when the user asks. | agent hook (asks) |
-| R10 | A change that alters results needs the user's approval before merge. | agent hook (asks before the merge script) |
+| R10 | A change that alters results needs the user's approval before push (the local merge is reversible and asks nothing). One decision is one confirmation. | agent hook (asks at push, with the facts) |
 | R11 | Run bonsai before merge; report the net line change and what was removed. | merge script (message check) |
 | R12 | Uncommitted changes in the working repository pass the gate; after 3 failures at the same gate, stop and report. | agent hook (Stop) |
 | R13 | Work in this order: design, tests, code. Do not write code before its test. | text only |

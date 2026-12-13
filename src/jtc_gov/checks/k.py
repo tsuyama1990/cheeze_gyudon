@@ -1,7 +1,7 @@
 import re
 from collections.abc import Sequence
 
-from jtc_gov.derive.approvals import valid_open
+from jtc_gov.derive.approvals import superseded, valid_open
 from jtc_gov.derive.changes import changed_test_functions, related_requirements
 from jtc_gov.domain.gates import APPROVAL_FILE, GUARDED_PREFIX, SRC_PREFIX
 from jtc_gov.domain.models import Change, Finding
@@ -40,6 +40,6 @@ def check_k(repo: Repo, changes: Sequence[Change]) -> list[Finding]:
     ]
     findings += [
         Finding("K.c", None, f"要件 {r} は承認された要件の外", f"承認された要件は {req}")
-        for r in sorted(related_requirements(repo, changes) - {req})
+        for r in sorted(related_requirements(repo, changes) - {req} - superseded(repo, req))
     ]
     return findings

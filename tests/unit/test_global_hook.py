@@ -113,9 +113,9 @@ def test_reading_approval_is_allowed(command: str) -> None:
         "echo merge-to-main.sh",
     ],
 )
-def test_merge_script_asks(command: str) -> None:
-    """L3-U15: the word alone triggers it (a known false positive, fixed here)."""
-    assert decide_command_text(command).kind == "ask"
+def test_merge_script_no_longer_asks(command: str) -> None:
+    """L3-U15: the local merge is reversible before a push, so it asks nothing (REQ-2026-016)."""
+    assert decide_command_text(command).kind == "allow"
 
 
 @pytest.mark.requirement("REQ-2026-011-F04")
