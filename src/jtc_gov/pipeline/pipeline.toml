@@ -38,6 +38,7 @@ spec = [".specs/<REQ>/01_acceptance_tests.feature", ".specs/<REQ>/02_system_test
         ".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md",
         ".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
 skill = "s4-tests.md"
+gate = ["<PYTHON>", "-m", "compileall", "-q", "tests"]
 
 [stages.s5]
 spec = [".specs/<REQ>/01_acceptance_tests.feature", ".specs/<REQ>/02_system_tests.md",

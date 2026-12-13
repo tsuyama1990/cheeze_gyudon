@@ -52,6 +52,8 @@ def test_the_packaged_config_loads() -> None:
     assert sorted(cfg.stages) == ["s1", "s2", "s3", "s4", "s5"]
     assert cfg.exit_refused == 2
     assert cfg.exit_spec_changed == 3
+    assert "compileall" in cfg.stages["s4"].gate
+    assert cfg.stages["s5"].gate == ("bash", "scripts/gate.sh")
 
 
 @pytest.mark.requirement("REQ-2026-014-F01")
