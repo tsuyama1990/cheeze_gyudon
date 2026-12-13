@@ -4,11 +4,13 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal, NoReturn
 
+from jtc_gov.adapters import ask_log
 from jtc_gov.adapters.claude_hook import EXIT_REJECT, WRITE_TOOLS, HookOutcome
 from jtc_gov.adapters.repo_git import GitRepo
 from jtc_gov.adapters.report import REQUIREMENT_DIR
@@ -266,7 +268,12 @@ def _claude_outcome(decision: Decision) -> HookOutcome:
 
 def guard(payload: dict[str, object]) -> HookOutcome:
     call = claude_call(payload)
-    return HookOutcome(0) if call is None else _claude_outcome(decide_call(call))
+    if call is None:
+        return HookOutcome(0)
+    decision = decide_call(call)
+    if decision.kind != "allow":
+        ask_log.record(ask_log.ASK_LOG, int(time.time()), decision.kind, decision.reason)
+    return _claude_outcome(decision)
 
 
 def emit(outcome: HookOutcome) -> NoReturn:

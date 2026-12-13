@@ -6,15 +6,18 @@ import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Final
 
 import click
 
-from jtc_gov.adapters import agy_hook, claude_hook, global_hook
+from jtc_gov.adapters import agy_hook, ask_log, claude_hook, global_hook
+from jtc_gov.adapters.merge_history import merges
 from jtc_gov.adapters.repo_git import DEFAULT_BASE, WORKTREE, GitRepo, find_root
 from jtc_gov.adapters.report import findings_json, format_changes, format_findings, format_status
 from jtc_gov.checks import run_all
 from jtc_gov.derive.hashing import sha256_hex
 from jtc_gov.derive.review import drafted
+from jtc_gov.derive.stats import rows
 from jtc_gov.domain.errors import RepoError
 from jtc_gov.domain.gates import APPROVAL_FILE, APPROVED_FILE_PATTERN, DELIVERABLES
 from jtc_gov.domain.models import ApprovalState, CheckResult, Finding
@@ -108,6 +111,20 @@ def changes(req: str, base: str, head: str) -> None:
     except RepoError as e:
         click.echo(f"E.repo: {e}", err=True)
         raise SystemExit(EXIT_UNEVALUATED) from e
+
+
+STATS_HEADER: Final = "要件\t時間\t取り込み\t確認"
+UNKNOWN: Final = "-"
+
+
+@main.command()
+def stats() -> None:
+    """要件ごとの所要時間・取り込み回数・確認の回数を表示する。"""
+    table = rows(merges(find_root(Path.cwd())), ask_log.read(ask_log.ASK_LOG))
+    click.echo(STATS_HEADER)
+    for row in table:
+        asks = UNKNOWN if row.asks is None else str(row.asks)
+        click.echo(f"{row.req}\t{row.hours:.1f}\t{row.merges}\t{asks}")
 
 
 def _approval_text(repo: Repo, req: str, state: str) -> str:
