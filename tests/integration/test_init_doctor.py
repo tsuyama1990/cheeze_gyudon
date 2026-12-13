@@ -145,7 +145,7 @@ def test_gate_script_wiring() -> None:
     assert positions == sorted(positions)
     assert "set -euo pipefail" in text
     assert text.count("${BASE}") >= 3
-    assert "GATE_BASE:-origin/main" in text
+    assert "GATE_BASE:-main" in text
     assert '--fail-under="${THRESHOLD}"' in text
     assert "--include-untracked" in text
     assert os.access(PROJECT / "scripts" / "gate.sh", os.X_OK)

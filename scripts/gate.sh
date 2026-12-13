@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE="${GATE_BASE:-origin/main}"
+BASE="${GATE_BASE:-main}"
 THRESHOLD="$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['tool']['coverage']['report']['fail_under'])")"
 
 echo "[1/7] Ruff lint & format..."
