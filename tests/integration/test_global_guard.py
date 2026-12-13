@@ -80,10 +80,8 @@ def test_add_all_is_denied(repos: tuple[Path, Path], command: str, code: int) ->
 
 
 @pytest.mark.requirement("REQ-2026-011-F05")
-@pytest.mark.parametrize(
-    "command", ["git push", "git -C B push", "~/.claude/bin/merge-to-main.sh feat/a m.md"]
-)
-def test_push_and_merge_script_ask(repos: tuple[Path, Path], command: str) -> None:
+@pytest.mark.parametrize("command", ["git push", "git -C B push"])
+def test_push_asks(repos: tuple[Path, Path], command: str) -> None:
     """L2-I11"""
     a, _ = repos
     code, out, _ = run(bash(a.parent, command))

@@ -10,12 +10,23 @@ PLAN_FILES = {
     "03_integration_tests.md": r"L2-I\d+",
     "04_unit_tests.md": r"L3-U\d+",
 }
-# Plan rows that are checked by hand. Add a requirement here when it gets approved.
+# Plan rows that are checked by hand, or whose behavior a later requirement replaced (their
+# tests were deleted with it: REQ-2026-015 L1-E08/E09, L2-I10/I11, L3-U16/U17 by REQ-2026-016).
+# Add a requirement here when it gets approved.
 MANUAL_ROWS = {
     "REQ-2026-010": {"L1-C01", "L1-C03", "L1-C06", "L1-M01"},
     "REQ-2026-011": {"L1-M01", "L1-M02", "L1-M03", "L1-M04", "L1-M05"},
     "REQ-2026-012": {"L1-M01", "L1-M02", "L1-M03", "L1-M04"},
-    "REQ-2026-015": {"L1-M01", "L1-M02"},
+    "REQ-2026-015": {
+        "L1-M01",
+        "L1-M02",
+        "L1-E08",
+        "L1-E09",
+        "L2-I10",
+        "L2-I11",
+        "L3-U16",
+        "L3-U17",
+    },
 }
 
 

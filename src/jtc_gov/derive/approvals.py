@@ -14,6 +14,8 @@ from jtc_gov.domain.repo import Repo
 APPROVAL_PATH: Final = re.compile(rf"^\.specs/(REQ-\d{{4}}-\d{{3,}})/{re.escape(APPROVAL_FILE)}\Z")
 _SPEC_TAG_LINE: Final = re.compile(r"^\s*[-*]\s+\*\*\[(REQ-\d{4}-\d{3,}-F\d{2,})\]")
 _FENCE: Final = "```"
+SUPERSEDES_LINE: Final = re.compile(r"^置き換える要件:(.*)$", re.MULTILINE)
+_REQUIREMENT_WORD: Final = re.compile(r"REQ-\d{4}-\d{3,}")
 
 
 @dataclass(frozen=True)
@@ -100,3 +102,11 @@ def spec_tags(repo: Repo, ref: Ref, req: str) -> set[str] | ParseFailure:
         elif not fenced and (m := _SPEC_TAG_LINE.match(line)) and FEATURE_TAG.match(m.group(1)):
             tags.add(m.group(1))
     return tags
+
+
+def superseded(repo: Repo, req: str) -> set[str]:
+    raw = repo.read(f".specs/{req}/{SPEC_FILE}", "base")
+    if raw is None:
+        return set()
+    text = raw.decode("utf-8", errors="replace")
+    return {w for line in SUPERSEDES_LINE.findall(text) for w in _REQUIREMENT_WORD.findall(line)}

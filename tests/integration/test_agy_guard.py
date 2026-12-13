@@ -87,11 +87,10 @@ def test_path_tools_are_denied_on_main(repos: tuple[Path, Path], tool: str) -> N
     [
         "git push",
         "git -C B push origin x",
-        "~/.claude/bin/merge-to-main.sh feat/a m.md",
         f"echo x > {APPROVAL}",
     ],
 )
-def test_push_merge_script_and_approval_writes_ask(repos: tuple[Path, Path], command: str) -> None:
+def test_push_and_approval_writes_ask(repos: tuple[Path, Path], command: str) -> None:
     """L2-I04"""
     a, _ = repos
     code, out, _ = run(agy_run(a.parent, command))

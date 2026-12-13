@@ -2,9 +2,7 @@ import pytest
 
 from jtc_gov.adapters.global_hook import (
     APPROVE_FALLBACK,
-    MERGE_SCRIPT_ASK,
     decide_command_text,
-    merge_ask,
 )
 
 REQ = "REQ-2026-099"
@@ -43,13 +41,4 @@ def test_gov_approve_with_missing_arguments_asks_with_the_fixed_text(command: st
 def test_other_commands_still_get_their_old_decisions() -> None:
     assert decide_command_text("git status").kind == "allow"
     assert decide_command_text("echo gov approved").kind == "allow"
-    assert decide_command_text("merge-to-main.sh feat/x msg.md").reason == MERGE_SCRIPT_ASK
-
-
-@pytest.mark.requirement("REQ-2026-015-F05")
-@pytest.mark.spec("L3-U16")
-@pytest.mark.parametrize("command", ["merge-to-main.sh", "", "merge-to-main.sh 'unclosed"])
-def test_merge_ask_without_a_branch_is_the_fixed_text(
-    command: str, tmp_path: pytest.TempPathFactory
-) -> None:
-    assert merge_ask(command, str(tmp_path)) == MERGE_SCRIPT_ASK
+    assert decide_command_text("merge-to-main.sh feat/x msg.md").kind == "allow"
