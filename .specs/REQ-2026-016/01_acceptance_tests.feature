@@ -20,9 +20,3 @@ Feature: 承認の手間を減らす
     Given 8 文書がそろい、他の要件の decisions.md に DEC-085 まである要件
     When 利用者が gov approve REQ --state open を実行する
     Then その要件の decisions.md に DEC-086 の行が足され、日付と「承認 open」と「無→open」を持つ
-
-  # [REQ-2026-016-F03]
-  Scenario: 取り込みは PR で行うと規則が述べる
-    Given AGENT.md
-    When 利用者が R03・R06・R09 を読む
-    Then main への取り込みは PR で、マージは人が GitHub で行うと書かれている

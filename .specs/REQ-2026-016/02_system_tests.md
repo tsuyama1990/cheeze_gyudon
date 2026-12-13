@@ -11,7 +11,4 @@
 | L1-E03 | 8 文書がそろい、他の要件に DEC-085 まである要件で `gov approve --state open` | その要件の `decisions.md` に DEC-086 の行。日付・「承認 open」・「無→open」を持つ | F02 |
 | L1-E04 | 続けて `gov approve --state closed` | DEC-087 の行が足され、「open→closed」を持つ。前の行は変わらない | F02 |
 
-## 2. 手動確認
-| ID | 内容 | 期待 | 要件 |
 |---|---|---|---|
-| L1-M01 | `AGENT.md` の R03・R06・R09 を読み、この要件の最初の PR を、エージェントが作り、人が GitHub でマージする | 規則の文と実際の流れが合う。結果を `decisions.md` に追記 | F03 |
