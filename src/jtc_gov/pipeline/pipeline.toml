@@ -12,7 +12,7 @@ outputs = []
 [stages.s1]
 spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/02_system_design.md", ".specs/<REQ>/02_system_tests.md"]
 outputs = [".specs/<REQ>/01_acceptance_tests.feature"]
-gate = ["python", "-m", "jtc_gov.pipeline", "check", "at", ".specs/<REQ>/01_acceptance_tests.feature"]
+gate = ["<PYTHON>", "-m", "jtc_gov.pipeline", "check", "at", ".specs/<REQ>/01_acceptance_tests.feature"]
 skill = "s1-acceptance.md"
 approval = "none"
 
@@ -20,7 +20,7 @@ approval = "none"
 spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/01_acceptance_tests.feature",
         ".specs/<REQ>/02_system_design.md", ".specs/<REQ>/02_system_tests.md"]
 outputs = [".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md"]
-gate = ["bash", "-c", "python -m jtc_gov.pipeline check arch .specs/<REQ>/03_architecture.md && python -m jtc_gov.pipeline check it .specs/<REQ>/03_integration_tests.md"]
+gate = ["bash", "-c", "<PYTHON> -m jtc_gov.pipeline check arch .specs/<REQ>/03_architecture.md && <PYTHON> -m jtc_gov.pipeline check it .specs/<REQ>/03_integration_tests.md"]
 skill = "s2-basic-design.md"
 approval = "none"
 
@@ -29,7 +29,7 @@ spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/01_acceptance_tests.feature
         ".specs/<REQ>/02_system_design.md", ".specs/<REQ>/02_system_tests.md",
         ".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md"]
 outputs = [".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
-gate = ["bash", "-c", "python -m jtc_gov.pipeline check dd .specs/<REQ>/04_detail_design.md && python -m jtc_gov.pipeline check ut .specs/<REQ>/04_unit_tests.md"]
+gate = ["bash", "-c", "<PYTHON> -m jtc_gov.pipeline check dd .specs/<REQ>/04_detail_design.md && <PYTHON> -m jtc_gov.pipeline check ut .specs/<REQ>/04_unit_tests.md"]
 skill = "s3-detailed-design.md"
 approval = "none"
 
@@ -69,10 +69,12 @@ CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1"
 sections = ["1. Modules", "2. Contracts"]
 [formats.it]
 item_heading = '^## (L2-I\d+) \S'
+empty_ok = "No integration scenarios"
 fields = ["Covers", "Modules", "Precondition", "Action", "Expected"]
 [formats.dd]
 item_heading = '^## (DD-\w+)'
 subsections = ["Signature", "Rules", "Errors", "Examples"]
 [formats.ut]
 item_heading = '^## (L3-U\d+) \S'
+empty_ok = "No unit-only scenarios"
 fields = ["Parent", "Basis", "Precondition", "Action", "Expected"]

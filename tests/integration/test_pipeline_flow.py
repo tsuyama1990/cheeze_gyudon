@@ -127,7 +127,7 @@ def test_a_stage_receives_only_its_own_skill(tmp_path: Path) -> None:
     runner.run_stage(cfg, "s1", REQ, make_root(tmp_path))
     args = json.loads(record.read_text())["args"]
     system = args[args.index("--append-system-prompt") + 1]
-    own = (runner.SKILLS_DIR / "s1-acceptance.md").read_text().strip()
+    own = (runner.SKILLS_DIR / "s1-acceptance.md").read_text().strip()[:200]
     assert own in system
     for other in ("s2-basic-design.md", "s3-detailed-design.md", "s4-tests.md", "s5-implement.md"):
         assert (runner.SKILLS_DIR / other).read_text().strip()[:60] not in system

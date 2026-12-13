@@ -1,9 +1,11 @@
+import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 REQ_PLACEHOLDER = "<REQ>"
+PYTHON_PLACEHOLDER = "<PYTHON>"
 ENV_KEY = "env"
 
 
@@ -31,6 +33,7 @@ class Format:
     fields: tuple[str, ...]
     subsections: tuple[str, ...]
     max_items: int
+    empty_ok: str
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,7 @@ def _format(table: dict[str, Any]) -> Format:
         fields=_strs(table, "fields", ()),
         subsections=_strs(table, "subsections", ()),
         max_items=_int(table, "max_items", 0),
+        empty_ok=_str(table, "empty_ok", ""),
     )
 
 
@@ -131,4 +135,6 @@ def load(path: Path) -> Config:
 
 
 def for_req(paths: tuple[str, ...], req: str) -> tuple[str, ...]:
-    return tuple(p.replace(REQ_PLACEHOLDER, req) for p in paths)
+    return tuple(
+        p.replace(REQ_PLACEHOLDER, req).replace(PYTHON_PLACEHOLDER, sys.executable) for p in paths
+    )
