@@ -4,6 +4,7 @@ import importlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -63,6 +64,12 @@ def test_a_stage_value_overrides_the_default(tmp_path: Path) -> None:
 
 @pytest.mark.requirement("REQ-2026-014-F04")
 @pytest.mark.spec("L3-U03")
+def test_the_interpreter_placeholder_is_replaced() -> None:
+    assert config.for_req(("<PYTHON> -m x",), "REQ-1") == (f"{sys.executable} -m x",)
+
+
+@pytest.mark.requirement("REQ-2026-014-F04")
+@pytest.mark.spec("L3-U03")
 def test_the_requirement_placeholder_is_replaced() -> None:
     assert config.for_req((".specs/<REQ>/03_architecture.md", "docs/x.md"), "REQ-1") == (
         ".specs/REQ-1/03_architecture.md",
@@ -100,11 +107,11 @@ def test_digest_follows_content_only(tmp_path: Path) -> None:
 @pytest.mark.spec("L3-U06")
 def test_system_text_marks_the_skill_with_its_hash(tmp_path: Path) -> None:
     skill = tmp_path / "s9.md"
-    skill.write_text("Do the thing.\n\n")
+    skill.write_text("Do the thing with <PYTHON>.\n\n")
     text = prompt.system_text(skill)
+    assert f"with {sys.executable}." in text
     assert text.startswith("<!-- doc: s9.md sha256=")
-    assert "Do the thing." in text
-    assert text.endswith("Do the thing.\n")
+    assert text.endswith(f"with {sys.executable}.\n")
 
 
 @pytest.mark.requirement("REQ-2026-014-F02")
@@ -213,6 +220,7 @@ FORMAT = Format(
     fields=("Action", "Expected"),
     subsections=("Rules",),
     max_items=2,
+    empty_ok="",
 )
 GOOD = "## 1. Modules\n\n## X-1 one\n- Action: a\n- Expected: b\n### Rules\n"
 
@@ -241,6 +249,14 @@ def test_check_reports_each_defect_once() -> None:
     assert formats.check(FORMAT, same, "f") == [
         "f: X-2 repeats the Action and Expected of another item"
     ]
+
+
+@pytest.mark.requirement("REQ-2026-014-F03")
+@pytest.mark.spec("L3-U15")
+def test_an_explicit_empty_marker_replaces_the_items() -> None:
+    fmt = dataclasses.replace(FORMAT, empty_ok="No items")
+    assert formats.check(fmt, "## 1. Modules\nNo items: nothing crosses a boundary.\n", "f") == []
+    assert formats.check(fmt, "No items\n", "f") == ["f: missing section '## 1. Modules'"]
 
 
 @pytest.mark.requirement("REQ-2026-014-F03")

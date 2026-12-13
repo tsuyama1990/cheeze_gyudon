@@ -66,7 +66,7 @@ def check(fmt: Format, text: str, label: str) -> list[str]:
         for s in fmt.sections
         if not re.search(rf"(?m)^## {re.escape(s)}\s*$", text)
     ]
-    if fmt.item_heading:
+    if fmt.item_heading and not (fmt.empty_ok and fmt.empty_ok in text):
         found += _items(fmt, text, label)
     return found
 

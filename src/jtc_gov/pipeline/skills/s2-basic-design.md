@@ -8,9 +8,10 @@ Rules
 - Prefer the standard library and the dependencies declared in `pyproject.toml`.
 - Every functional item `[REQ-…-Fnn]` appears in at least one module row.
 - Integration scenarios cover only a call that crosses a module boundary (one per such call). Do not repeat an acceptance scenario.
+- If no call crosses a module boundary, write `03_integration_tests.md` with the single line `No integration scenarios: <reason>` instead of items.
 - Expected results are concrete, observable values.
 - Write only `.specs/<REQ>/03_architecture.md` and `.specs/<REQ>/03_integration_tests.md`. Reply with the files written and anything you could not do.
-- Check your work: `python -m jtc_gov.pipeline check arch <03 file>` and `python -m jtc_gov.pipeline check it <03 tests file>`. Fix findings and rerun, within the allowed number of runs.
+- Check your work: `<PYTHON> -m jtc_gov.pipeline check arch <03 file>` and `<PYTHON> -m jtc_gov.pipeline check it <03 tests file>`. Fix findings and rerun, within the allowed number of runs.
 
 Template: 03_architecture.md (section titles are exact)
 ```

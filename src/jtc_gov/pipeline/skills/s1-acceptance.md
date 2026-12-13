@@ -8,7 +8,7 @@ Rules
 - Do not decide what the requirement leaves open: put it in a `# Open questions` comment block at the end, naming the scenarios that depend on it.
 - Expected results are concrete, observable values. No vague words ("appropriately", "etc.").
 - Write only `.specs/<REQ>/01_acceptance_tests.feature` (the requirement ID is in the frozen paths you are given). Reply with the files written and anything you could not do.
-- Check your work: `python -m jtc_gov.pipeline check at <that file>`. Fix findings and rerun, within the allowed number of runs.
+- Check your work: `<PYTHON> -m jtc_gov.pipeline check at <that file>`. Fix findings and rerun, within the allowed number of runs.
 
 Template (one `Feature:`; every scenario has the tag comment on the line right before it)
 ```

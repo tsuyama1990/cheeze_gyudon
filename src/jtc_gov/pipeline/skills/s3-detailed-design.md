@@ -8,10 +8,11 @@ Rules
 - Never reject or constrain more than the requirement says.
 - Detailed design = rules, one line each with its basis (the `Fnn` it serves). Do not list input values one by one.
 - Unit tests: write one only for a rule the acceptance and integration scenarios leave unpinned (combining, ordering, ties, edges, a rule inside a module). Do not repeat a scenario that has the same call and expected result.
+- If no rule is left unpinned, write `04_unit_tests.md` with the single line `No unit-only scenarios: <reason>` instead of items.
 - Choose values that tell the right rule from the obvious wrong one: unequal values for every quantity a rule combines, an exact tie for every tie-break rule, and the stated edges for ranges.
 - Expected results are concrete, observable values.
 - Write only `.specs/<REQ>/04_detail_design.md` and `.specs/<REQ>/04_unit_tests.md`. Reply with the files written and anything you could not do.
-- Check your work: `python -m jtc_gov.pipeline check dd <04 design file>` and `python -m jtc_gov.pipeline check ut <04 tests file>`. Fix findings and rerun, within the allowed number of runs.
+- Check your work: `<PYTHON> -m jtc_gov.pipeline check dd <04 design file>` and `<PYTHON> -m jtc_gov.pipeline check ut <04 tests file>`. Fix findings and rerun, within the allowed number of runs.
 
 Template: 04_detail_design.md (headings are exact)
 ```

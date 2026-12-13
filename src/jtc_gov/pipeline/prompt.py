@@ -1,11 +1,15 @@
 import hashlib
+import sys
 from pathlib import Path
+
+from jtc_gov.pipeline.config import PYTHON_PLACEHOLDER
 
 HASH_CHARS = 12
 
 
 def system_text(skill_path: Path) -> str:
-    body = skill_path.read_text(encoding="utf-8").strip()
+    text = skill_path.read_text(encoding="utf-8").strip()
+    body = text.replace(PYTHON_PLACEHOLDER, sys.executable)
     mark = hashlib.sha256(body.encode()).hexdigest()[:HASH_CHARS]
     return f"<!-- doc: {skill_path.name} sha256={mark} -->\n{body}\n"
 
