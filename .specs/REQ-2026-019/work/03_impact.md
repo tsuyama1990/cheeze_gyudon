@@ -11,9 +11,16 @@
 | REQ-2026-015 | `tests/integration/test_approve_ask.py`、`tests/unit/test_confirmation_text.py` | 1 + 6 = 7 |
 | REQ-2026-018 | `tests/e2e/test_review_scenarios.py`、`tests/integration/test_review_flow.py`、`tests/unit/test_review_close.py` | 1 + 1 + 1 = 3(018 の F05 のテスト。確認が `open` で出ることを確かめている) |
 
+## テストに現れない影響
+`AGENT.md` の R02・R19 の文言。利用者の全体フックの設定は、同じ `gov` を呼ぶので、入れ直しは要らない [推論]。
+
 ## 宣言が必要な要件
 `置き換える要件: REQ-2026-011, REQ-2026-012, REQ-2026-015, REQ-2026-018`。
 
 ## 納品書
-- [ok] 全テストを実行した結果(件数)がある: 33 失敗・816 成功
-- [ok] 影響を受ける要件と、置き換えの宣言の案がある
+- [ok] I1 実行したコマンドと日付と件数がある | 根拠: cmd:pytest(2026-12-13、33 失敗・816 成功)
+- [ok] I2 落ちたテストと要件の対応がある | 根拠: file:.specs/REQ-2026-019/work/03_impact.md
+- [ok] I3 置き換える要件の宣言が、落ちたテストの要件と一致する | 根拠: file:.specs/REQ-2026-019/01_req_spec.md
+- [ok] I4 テストに現れない影響(文書・設定・フック)を書いた | 根拠: file:AGENT.md
+- [ok] I5 試しの変更を戻した | 根拠: cmd:git status(差分なし)
+確認していないこと: 試しの実行のログは保存していない。件数は記録した値の写し

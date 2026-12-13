@@ -18,17 +18,16 @@ src/jtc_gov/
 ## 2. 契約
 | モジュール | 関数・型 | 契約 |
 |---|---|---|
-| `domain/steps.py` | `Step(name, file, min_items, min_chars)` | `file` は `.specs/<REQ>/work/<名前>.md` の `<REQ>` を要件 ID に置き換える雛形 |
-| | `StepsConfig(since, section, steps, review_file)` | `since` は要件 ID(これ以上の番号に効く)。`section` は納品書の節の見出し。`steps` は順序つき。`review_file` は査読の出力の雛形 |
+| `domain/steps.py` | `Item(id, text)`、`Step(name, file, items)` | `file` は `.specs/<REQ>/work/<名前>.md` の `<REQ>` を要件 ID に置き換える雛形 |
+| | `StepsConfig(since, section, unknown, steps)` | `since` は要件 ID(これ以上の番号に効く)。`section` は納品書の節の見出し。`steps` は順序つき。`unknown` は「確認していないこと」の行の見出し |
 | | `load() -> StepsConfig` | パッケージ内の `steps.toml` を読む。型が違うときは `ValueError` |
 | `derive/steps.py` | `applies(req, cfg) -> bool` | 要件 ID の末尾の番号が `since` の番号以上 |
-| | `note_problems(text, step, cfg) -> list[str]` | 納品書の節が無い→「納品書の節が無い」。`- [ok] ` と `- [ng] ` で始まる行を項目とし、項目数が `min_items` 未満→「項目が足りない(n/min)」。`[ng]` の項目→「項目 i が ng」。本文が `min_chars` 未満→「項目 i が短い(m 文字)」。空なら合格 |
+| | `note_problems(repo, ref, text, step, cfg) -> list[str]` | 納品書の節が無い→「納品書の節が無い」。定義の項目の行が無い→「項目 ID が無い」(文を変えた行も同じ)。`[ng]`→「項目 ID が ng」。根拠が定めた形でない、`file:` のパスや `dec:` の番号が無い→「項目 ID の根拠が無効」。`unknown` の行が無いか空→「確認していないことが無い」。空なら合格 |
 | | `first_unmet(repo, ref, req, cfg, before) -> tuple[Step, list[str]] \| None` | `steps[:before]` を順に見て、成果物が無い(理由「成果物が無い: パス」)か `note_problems` が空でない最初のステップとその理由。全部合格なら `None` |
 | | `step_index(path, req, cfg) -> int \| None` | `path` が、ステップの成果物ならその番号、設計文書(`DELIVERABLES`)なら `len(steps)`(全ステップの後)、他は `None` |
-| | `review_passes(repo, ref, req, cfg) -> bool` | `review_file` の `## Verdict` の次の最初の語が `PASS` |
 | | `quoted(text) -> bool` | `利用者「…」` を含む行が 1 つ以上ある |
 | `checks/d.py` | D.e | `since` 以降でなくても、承認ファイルが base から変わった(新規・状態・ハッシュ)全ての要件に、head の `decisions.md` に `quoted` が成り立たなければ指摘する |
-| | D.f | `applies` かつ head の状態が `open`(base と違うとき)または `closed`(同上): `first_unmet(…, len(steps))` が `None` でない、または(`open` のとき)`review_passes` が偽なら指摘する |
+| | D.f | `applies` かつ head の状態が `open`(base と違うとき)または `closed`(同上): `first_unmet(…, len(steps))` が `None` でなければ指摘する |
 | `adapters/claude_hook.py` | 書き込みの検査 | 書き込み先の要件 ID と `step_index` が決まり、`applies` が真なら、`first_unmet(…, index)` がある限り、終了コード 2 と理由(ステップ名・理由・作るべきパス)を返す |
 | `adapters/global_hook.py` | `decide_command_text`、`decide_write_path` | 承認に関する確認を出さない。`git push` は今までどおり `ask` |
 
