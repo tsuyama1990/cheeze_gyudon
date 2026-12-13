@@ -10,28 +10,13 @@ def superseded(repo: Repo, req: str) -> set[str]
 ```
 - `repo.read("base", ".specs/<req>/01_req_spec.md")` を読む(無ければ空集合)。`SUPERSEDES_LINE` に合う各行から、`REQUIREMENT_ID` の形(`REQ-\d{4}-\d{3,}`)の語を集める。
 
-### 2. `derive/review.py`
-```python
-DECISION_ID: Final = re.compile(r"^\| DEC-(\d+) \|", re.MULTILINE)
-def next_decision_id(texts: Iterable[str]) -> int
-def decision_row(number: int, day: str, state: str, previous: str | None) -> str
-```
-- `next_decision_id`: すべての本文から `DECISION_ID` の番号を集め、最大 + 1。無ければ 1。
-- `decision_row`: `| DEC-<number> | <day> | 承認 <state> | 記録 | <previous or 無>→<state> |`(改行なし)。
-
-### 3. `checks/k.py` の変更
+### 2. `checks/k.py` の変更
 - K.c の集合: `related_requirements(repo, changes) - {req} - superseded(repo, req)`。他は変えない。
 
-### 4. `adapters/cli.py` の変更
-- `approve`: 承認ファイルを書いた後(拒否したときは書かない)、
-  1. 書く前の `approval.json` の `state`(無ければ `None`)を、書く前に控える。
-  2. `.specs/*/decisions.md` の本文を集め、`next_decision_id`、`decision_row(番号, 今日の日付, state, 控えた状態)` で行を作る。
-  3. その要件の `decisions.md` の末尾に、その行と改行を足す。ファイルが無ければ、`# 決定記録: <REQ>`、空行、表の見出しの 2 行、その行、の順で作る。
-  4. 日付は設定の定数の書式(`DATE_FORMAT`)で、現在の日付から作る。
-
-### 5. `adapters/global_hook.py` の変更
+### 3. `adapters/global_hook.py` の変更
 ```python
-def merge_is_low_risk(command: str, cwd: str) -> bool
+PUSH_FACTS: Final = "未 push {commits} 件。要件: {reqs}。src/ の変更: {src}。承認: {approvals}。詳細: gov changes {req}"
+def push_ask(cwd: str) -> str
 ```
-- `_merge_branch` で枝を取り、`GitRepo` の `base`(main)と `head`(枝)の変更パス一覧を取る。パスの先頭が `SRC_PREFIX`(`domain/gates.py`)、またはパスの最後の名が `APPROVAL_FILE` のものがあれば `False`。枝・リポジトリが取れないとき、`RepoError` のときも `False`。
-- `_guard_bash`: `text.reason == MERGE_SCRIPT_ASK` のとき、`merge_is_low_risk` が `True` なら `ALLOW`、そうでなければ今までどおり `merge_ask` の `ask`。
+- `push_ask`: リポジトリの根を取り、`GitRepo(root, "origin/main", "HEAD")` で、未 push のコミット数、触れた要件(`_changed_requirements`)、変更パスに `SRC_PREFIX` で始まるものか名前が `APPROVAL_FILE` のものがあるか(「あり」/「なし」)、承認の変化を求めて `PUSH_FACTS` に入れる。根が取れない・`RepoError` のときは `PUSH_ASK`。
+- `_guard_bash`: `merge-to-main.sh` を含むコマンドは確認を出さない(`MERGE_SCRIPT_ASK`、`merge_ask`、`MERGE_ASK` を削除。R17)。`git push` は `push_ask(cwd)` の文での `ask`。

@@ -15,20 +15,14 @@ Feature: 承認の手間を減らす
     When 利用者が gov check を実行する
     Then K.c が要件 A を指摘する
 
-  # [REQ-2026-016-F03]
-  Scenario: 文書だけの取り込みは確認なしで通る
-    Given main に対して .specs/ 以下の文書だけを変える枝
+  # [REQ-2026-016-F02]
+  Scenario: ローカルの取り込みは確認なしで通る
+    Given 任意の枝
     When エージェントが merge-to-main.sh をその枝で実行する
     Then 確認の画面は出ない
 
-  # [REQ-2026-016-F03]
-  Scenario: src を変える取り込みは確認が出る
-    Given main に対して src/ 以下を変える枝
-    When エージェントが merge-to-main.sh をその枝で実行する
-    Then 事実を述べた確認の画面が出る
-
   # [REQ-2026-016-F02]
-  Scenario: 承認を作ると、決定の記録が 1 行増える
-    Given 8 文書がそろい、他の要件の decisions.md に DEC-085 まである要件
-    When 利用者が gov approve REQ --state open を実行する
-    Then その要件の decisions.md に DEC-086 の行が足され、日付と「承認 open」と「無→open」を持つ
+  Scenario: push の確認が事実を述べる
+    Given main に 2 つの未 push のコミットがあり、src/ を変えている
+    When エージェントが git push を実行する
+    Then 確認の画面が、コミット数・要件・src の変更の有無を 1 行で述べる
