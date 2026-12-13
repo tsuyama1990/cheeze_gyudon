@@ -15,7 +15,8 @@ def superseded(repo: Repo, req: str) -> set[str]
 
 ### 3. `adapters/global_hook.py` の変更
 ```python
-def merge_is_low_risk(command: str, cwd: str) -> bool
+PUSH_FACTS: Final = "未 push {commits} 件。要件: {reqs}。src/ の変更: {src}。承認: {approvals}。詳細: gov changes {req}"
+def push_ask(cwd: str) -> str
 ```
-- `_merge_branch` で枝を取り、`GitRepo` の `base`(main)と `head`(枝)の変更パス一覧を取る。パスの先頭が `SRC_PREFIX`(`domain/gates.py`)、またはパスの最後の名が `APPROVAL_FILE` のものがあれば `False`。枝・リポジトリが取れないとき、`RepoError` のときも `False`。
-- `_guard_bash`: `text.reason == MERGE_SCRIPT_ASK` のとき、`merge_is_low_risk` が `True` なら `ALLOW`、そうでなければ今までどおり `merge_ask` の `ask`。
+- `push_ask`: リポジトリの根を取り、`GitRepo(root, "origin/main", "HEAD")` で、未 push のコミット数、触れた要件(`_changed_requirements`)、変更パスに `SRC_PREFIX` で始まるものか名前が `APPROVAL_FILE` のものがあるか(「あり」/「なし」)、承認の変化を求めて `PUSH_FACTS` に入れる。根が取れない・`RepoError` のときは `PUSH_ASK`。
+- `_guard_bash`: `merge-to-main.sh` を含むコマンドは確認を出さない(`MERGE_SCRIPT_ASK`、`merge_ask`、`MERGE_ASK` を削除。R17)。`git push` は `push_ask(cwd)` の文での `ask`。

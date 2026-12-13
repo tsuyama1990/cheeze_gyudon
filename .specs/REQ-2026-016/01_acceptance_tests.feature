@@ -16,14 +16,13 @@ Feature: 承認の手間を減らす
     Then K.c が要件 A を指摘する
 
   # [REQ-2026-016-F02]
-  Scenario: 文書だけの取り込みは確認なしで通る
-    Given main に対して .specs/ 以下の文書だけを変える枝
+  Scenario: ローカルの取り込みは確認なしで通る
+    Given 任意の枝
     When エージェントが merge-to-main.sh をその枝で実行する
     Then 確認の画面は出ない
 
   # [REQ-2026-016-F02]
-  Scenario: src を変える取り込みは確認が出る
-    Given main に対して src/ 以下を変える枝
-    When エージェントが merge-to-main.sh をその枝で実行する
-    Then 事実を述べた確認の画面が出る
-
+  Scenario: push の確認が事実を述べる
+    Given main に 2 つの未 push のコミットがあり、src/ を変えている
+    When エージェントが git push を実行する
+    Then 確認の画面が、コミット数・要件・src の変更の有無を 1 行で述べる
