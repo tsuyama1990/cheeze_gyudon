@@ -19,3 +19,7 @@
 | L3-U13 | `report` | 欠陥ありの run が 0 件 | `miss_rate` 0.0 | F04 |
 | L3-U14 | `render` | 限界を満たす / 満たさない値 | `OK` / `NG`(境界の値は満たす) | F04 |
 | L3-U15 | 設定 | `pipeline.toml` を読む | 工程 `review` があり、s1〜s5 のモデルは今のまま、`[review_eval]` の限界と `runs` がある | F03、F04 |
+| L3-U16 | `reopen_blockers` | `withdrawn`・ハッシュ一致 | 空 | F05 |
+| L3-U17 | `reopen_blockers` | `open` / `closed` / `None` | 「withdrawn でない」 | F05 |
+| L3-U18 | `reopen_blockers` | 文書 1 つのハッシュが違う / 記録にある文書が現在無い / 現在あって記録に無い | 変わった文書の名前が出る | F05 |
+| L3-U19 | `_approve_ask` | `--state open` / `closed` / `withdrawn` | 確認の文 / `None` / `None` | F05 |

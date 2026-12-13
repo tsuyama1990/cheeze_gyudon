@@ -50,4 +50,14 @@ def render(rep: Report, limits: dict[str, float]) -> str
 
 ### 7. `pipeline/pipeline.toml` と `skills/review.md`
 - 工程 `review`: `approval = "none"`、`outputs = [".specs/<REQ>/review.md"]`、関門は `check rv`。`model` は既定のまま。形式 `rv`: `sections = ["Verdict"]`、`item_heading = '^## (C\d{2}) \S'`、`fields = ["Status", "Evidence"]`。
-- `skills/review.md`: 観点 C01〜C08 の定義、出力の形、「根拠の無い指摘は書かない」「承認ファイルに触れない」。
+- `skills/review.md`: 観点 C01〜C09 の定義、出力の形、「根拠の無い指摘は書かない」「承認ファイルに触れない」。
+
+### 8. `derive/closing.py` の追加(F05)
+```python
+def reopen_blockers(state: str | None, recorded: dict[str, str], current: dict[str, str]) -> list[str]
+```
+- `state != "withdrawn"` なら「withdrawn でない」。`recorded` と `current` の名前の和集合で、値が違う、または片方にだけある名前を「文書が変わった: <名前>」として、名前の昇順で追加する。
+
+### 9. `adapters/cli.py` と `adapters/global_hook.py` の追加(F05)
+- `@main.command() def reopen(req: str)`: `recorded` は承認ファイルの `files`、`current` は `_approval_text` と同じ方法で求めたハッシュ。`reopen_blockers` が空のときだけ `open` を書く。
+- `_approve_ask`: 状態の値(`STATE_OPTION`)が `open` 以外なら `None`。値が無いときは今の `APPROVE_FALLBACK`。
