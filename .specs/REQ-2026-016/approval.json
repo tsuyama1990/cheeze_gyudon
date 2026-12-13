@@ -3,7 +3,7 @@
   "state": "open",
   "files": {
     "01_acceptance_tests.feature": "e2541f8b3c33c693592f6ba421bd92dc05548bde5b947b26583a3ff78832c75b",
-    "01_req_spec.md": "8c4233b15df6e77b83b0da85c7d5be5da70a6d5c68b61f4437388ae020dfc2c6",
+    "01_req_spec.md": "69ad535a922f92bb999a83c16ade37eb1fd3eb7f3dc116e272e3b9ece1334f3c",
     "02_system_design.md": "5a3f1a44de536f3a10786d11032a1c55af244589b60dd78eee053dfa0eacc139",
     "02_system_tests.md": "16ea442e612172de5dff4e8dec4bdb82803963f11b541c405c261073a0207f12",
     "03_architecture.md": "4851313cb047b0996dce7ea83ecace23c54991bb3daa97ca70cf1ec5ab55bfe9",
