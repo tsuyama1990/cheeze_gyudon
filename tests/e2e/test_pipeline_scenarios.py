@@ -153,7 +153,7 @@ def test_two_runs_give_one_header_and_two_rows(
     _run(monkeypatch, cfg, root, "status")
     assert "label=s1" in capsys.readouterr().out
     _run(monkeypatch, cfg, root, "list")
-    assert capsys.readouterr().out.split() == ["s1", "s2", "s3", "s4", "s5"]
+    assert capsys.readouterr().out.split() == ["s1", "s2", "s3", "s4", "s5", "review"]
 
 
 @pytest.mark.requirement("REQ-2026-014-F08")
@@ -166,7 +166,7 @@ def test_the_module_entry_point_lists_the_stages(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    assert (done.returncode, done.stdout.split()) == (0, ["s1", "s2", "s3", "s4", "s5"])
+    assert (done.returncode, done.stdout.split()) == (0, ["s1", "s2", "s3", "s4", "s5", "review"])
 
 
 @pytest.mark.requirement("REQ-2026-014-F08")

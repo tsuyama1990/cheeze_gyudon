@@ -46,6 +46,15 @@ spec = [".specs/<REQ>/01_acceptance_tests.feature", ".specs/<REQ>/02_system_test
         ".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
 skill = "s5-implement.md"
 
+[stages.review]
+spec = [".specs/<REQ>/01_req_spec.md", ".specs/<REQ>/01_acceptance_tests.feature", ".specs/<REQ>/02_system_design.md",
+        ".specs/<REQ>/02_system_tests.md", ".specs/<REQ>/03_architecture.md", ".specs/<REQ>/03_integration_tests.md",
+        ".specs/<REQ>/04_detail_design.md", ".specs/<REQ>/04_unit_tests.md"]
+skill = "review.md"
+approval = "any"
+outputs = [".specs/<REQ>/review.md"]
+gate = ["<PYTHON>", "-m", "jtc_gov.pipeline", "check", "rv", ".specs/<REQ>/review.md"]
+
 [paths]
 runs_csv = "logs/pipeline/runs.csv"
 prompts_dir = "logs/pipeline/prompts"
@@ -79,3 +88,15 @@ subsections = ["Signature", "Rules", "Errors", "Examples"]
 item_heading = '^## (L3-U\d+) \S'
 empty_ok = "No unit-only scenarios"
 fields = ["Parent", "Basis", "Precondition", "Action", "Expected"]
+[formats.rv]
+sections = ["Verdict"]
+item_heading = '^## (C\d{2}) \S'
+fields = ["Status", "Evidence"]
+
+# Limits for replacing a human check by the review (the evaluation prints OK or NG against them).
+[review_eval]
+req = "REQ-2026-099"
+runs = 5
+miss_rate = 0.10
+false_alarm_rate = 0.20
+stability = 0.80

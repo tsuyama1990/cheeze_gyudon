@@ -1,10 +1,11 @@
 import argparse
 import subprocess
+import tempfile
 from pathlib import Path
 
 import click
 
-from jtc_gov.pipeline import config, formats, runlog, runner
+from jtc_gov.pipeline import config, evaluate, formats, runlog, runner
 from jtc_gov.pipeline.config import ConfigError
 
 CONFIG_PATH = Path(__file__).with_name("pipeline.toml")
@@ -29,6 +30,8 @@ def _parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", add_help=False)
     check.add_argument("kind")
     check.add_argument("paths", nargs="+")
+    evaluation = sub.add_parser("review-eval", add_help=False)
+    evaluation.add_argument("--cases", required=True)
     sub.add_parser("status", add_help=False)
     sub.add_parser("list", add_help=False)
     return parser
@@ -59,6 +62,18 @@ def _check(cfg: config.Config, kind: str, paths: list[str], root: Path) -> int:
     return 1 if found else EXIT_OK
 
 
+def _review_eval(cfg: config.Config, cases_dir: Path) -> int:
+    runs = []
+    with tempfile.TemporaryDirectory() as work:
+        for case, source in evaluate.load_cases(cases_dir):
+            runs += [
+                evaluate.run_case(cfg, case, source, Path(work))
+                for _ in range(cfg.review_eval.runs)
+            ]
+    click.echo(evaluate.render(evaluate.report(runs), cfg.review_eval.limits))
+    return EXIT_OK
+
+
 def _dispatch(args: argparse.Namespace, cfg: config.Config, root: Path) -> int:
     if args.command == "run":
         outcome = runner.run_stage(
@@ -69,6 +84,8 @@ def _dispatch(args: argparse.Namespace, cfg: config.Config, root: Path) -> int:
         return outcome.code
     if args.command == "check":
         return _check(cfg, args.kind, args.paths, root)
+    if args.command == "review-eval":
+        return _review_eval(cfg, Path(args.cases))
     if args.command == "status":
         row = runlog.last(root / cfg.runs_csv)
         click.echo(", ".join(f"{k}={v}" for k, v in row.items()) if row else "no runs yet")

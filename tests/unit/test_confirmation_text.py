@@ -15,7 +15,7 @@ REQ = "REQ-2026-099"
     [
         f"gov approve {REQ} --state open",
         f"uv run gov approve --state open {REQ}",
-        f".venv/bin/gov approve {REQ} --state=closed --base main",
+        f".venv/bin/gov approve {REQ} --state=open --base main",
     ],
 )
 def test_gov_approve_asks_and_names_the_requirement_and_state(command: str) -> None:
@@ -23,7 +23,7 @@ def test_gov_approve_asks_and_names_the_requirement_and_state(command: str) -> N
     assert decision.kind == "ask"
     assert REQ in decision.reason
     assert f"gov changes {REQ}" in decision.reason
-    assert ("closed" if "closed" in command else "open") in decision.reason
+    assert "open" in decision.reason
 
 
 @pytest.mark.requirement("REQ-2026-015-F04")

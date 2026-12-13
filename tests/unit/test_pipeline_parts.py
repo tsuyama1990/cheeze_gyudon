@@ -49,7 +49,7 @@ def test_a_missing_or_mistyped_key_names_the_key(tmp_path: Path, text: str, key:
 @pytest.mark.spec("L3-U01")
 def test_the_packaged_config_loads() -> None:
     cfg = config.load(CONFIG_PATH)
-    assert sorted(cfg.stages) == ["s1", "s2", "s3", "s4", "s5"]
+    assert sorted(cfg.stages) == ["review", "s1", "s2", "s3", "s4", "s5"]
     assert cfg.exit_refused == 2
     assert cfg.exit_spec_changed == 3
     assert "compileall" in cfg.stages["s4"].gate
