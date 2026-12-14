@@ -110,6 +110,20 @@ class GitRepo:
         return out
 
 
+def push_units(root: Path) -> list[tuple[str, GitRepo]]:
+    """On the main branch, each unpushed first-parent commit as its own change; else nothing."""
+
+    def lines(*args: str) -> list[str]:
+        cmd = ["git", "-C", str(root), *args]
+        done = subprocess.run(cmd, capture_output=True, check=False)  # noqa: S603
+        return done.stdout.decode().split() if done.returncode == 0 else []
+
+    if lines("symbolic-ref", "--short", "HEAD") != [DEFAULT_BASE]:
+        return []
+    revs = ("--first-parent", "--reverse", "--abbrev-commit", f"{PUSH_BASE}..HEAD")
+    return [(c, GitRepo(root, f"{c}^1", c)) for c in lines("rev-list", *revs)]
+
+
 def find_root(cwd: Path) -> Path:
     try:
         done = subprocess.run(  # noqa: S603
