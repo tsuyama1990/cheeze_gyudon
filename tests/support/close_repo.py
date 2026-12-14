@@ -16,8 +16,8 @@ def make_close_repo(
     files = {
         "README.md": b"r",
         "scripts/gate.sh": f"exit {gate_code}\n".encode(),
-        f".specs/{REQ}/decisions.md": decisions.encode(),
         **with_approval(REQ, state, SPEC),
+        f".specs/{REQ}/decisions.md": f"| DEC-0 | 利用者「承認」 |\n{decisions}".encode(),
     }
     commit(root, files)
     return root

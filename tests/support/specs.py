@@ -14,6 +14,7 @@ PLAN_FILES = {
 # tests were deleted with it: REQ-2026-015 L1-E08/E09, L2-I10/I11, L3-U16/U17 by REQ-2026-016).
 # Add a requirement here when it gets approved.
 MANUAL_ROWS = {
+    "REQ-2026-019": {"L1-M01"},
     "REQ-2026-018": {"L1-M01"},
     "REQ-2026-010": {"L1-C01", "L1-C03", "L1-C06", "L1-M01"},
     "REQ-2026-011": {"L1-M01", "L1-M02", "L1-M03", "L1-M04", "L1-M05"},

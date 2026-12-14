@@ -56,11 +56,11 @@ def test_add_all_variants_are_denied(repos: tuple[Path, Path]) -> None:
 
 
 @pytest.mark.requirement("REQ-2026-011-F05")
-def test_approval_writes_ask_and_reads_pass(repos: tuple[Path, Path]) -> None:
+def test_approval_writes_and_reads_pass(repos: tuple[Path, Path]) -> None:
     """L1-E12"""
     _, b = repos
-    assert "ask" in hook(write(b, APPROVAL))[1]
-    assert "ask" in hook(bash(b, f"echo {{}} > {APPROVAL}"))[1]
+    assert hook(write(b, APPROVAL)) == (0, "", "")
+    assert hook(bash(b, f"echo {{}} > {APPROVAL}")) == (0, "", "")
     assert hook(bash(b, f"cat {APPROVAL}")) == (0, "", "")
 
 

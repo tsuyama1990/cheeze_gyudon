@@ -40,10 +40,10 @@ def test_push_on_a_work_branch_asks(repos: tuple[Path, Path]) -> None:
 
 
 @pytest.mark.requirement("REQ-2026-012-F01")
-def test_approval_json_write_asks(repos: tuple[Path, Path]) -> None:
+def test_approval_json_write_is_not_asked_about(repos: tuple[Path, Path]) -> None:
     """L1-E03"""
     _, b = repos
-    assert json.loads(hook("agy-pre-tool-use", agy_write(b, APPROVAL))[1])["decision"] == "ask"
+    assert hook("agy-pre-tool-use", agy_write(b, APPROVAL)) == (0, "")
 
 
 @pytest.mark.requirement("REQ-2026-012-F01")

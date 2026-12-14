@@ -1,7 +1,6 @@
 import pytest
 
 from jtc_gov.adapters.global_hook import (
-    APPROVAL_PATH,
     Decision,
     decide_command_text,
     decide_invocation,
@@ -54,18 +53,11 @@ def test_strongest_wins(decisions: list[Decision], expected: Decision) -> None:
 
 @pytest.mark.requirement("REQ-2026-011-F05")
 @pytest.mark.parametrize(
-    ("path", "matches"),
-    [
-        (".specs/REQ-1/approval.json", True),
-        ("a/b/.specs/R/approval.json", True),
-        ("approval.json", False),
-        (".specs/R/approval.json.bak", False),
-        (".specs/R/x/approval.json", False),
-    ],
+    "written", [".specs/REQ-1/approval.json", "a/b/.specs/R/approval.json", "approval.json"]
 )
-def test_approval_path_pattern(path: str, *, matches: bool) -> None:
+def test_writing_an_approval_path_is_not_asked_about(written: str) -> None:
     """L3-U12"""
-    assert bool(APPROVAL_PATH.search(path)) is matches
+    assert decide_write_path(written, "feat/x", ignored=False).kind == "allow"
 
 
 @pytest.mark.requirement("REQ-2026-011-F05")
@@ -81,9 +73,9 @@ def test_approval_path_pattern(path: str, *, matches: bool) -> None:
         f"python3 -c \"open('{APPROVAL}', 'w')\"",
     ],
 )
-def test_writing_approval_asks(command: str) -> None:
+def test_writing_approval_is_not_asked_about(command: str) -> None:
     """L3-U13"""
-    assert decide_command_text(command).kind == "ask"
+    assert decide_command_text(command).kind == "allow"
 
 
 @pytest.mark.requirement("REQ-2026-011-F05")
@@ -124,7 +116,7 @@ def test_merge_script_no_longer_asks(command: str) -> None:
     ("path", "branch", "ignored", "kind"),
     [
         (APPROVAL, "main", False, "deny"),
-        (APPROVAL, "feat/x", False, "ask"),
+        (APPROVAL, "feat/x", False, "allow"),
         ("src/a.py", "main", False, "deny"),
         ("src/a.py", "feat/x", False, "allow"),
         ("build/x", "main", True, "allow"),

@@ -148,6 +148,7 @@ def d_cases() -> list[object]:
     legacy = {
         ".specs/REQ-2026-001/01_req_spec.md": b"legacy\n",
         ".specs/REQ-2026-001/approval.json": approval_json("REQ-2026-001", "closed", {}),
+        ".specs/REQ-2026-001/decisions.md": "| DEC-1 | 利用者「承認」 |".encode(),
     }
     untested = with_approval(REQ, "closed", SPEC2) | make_test_file("REQ-2026-010-F01")
     withdrawn = {**with_approval(REQ), APPROVAL_PATH: approval_json(REQ, "withdrawn", {})}

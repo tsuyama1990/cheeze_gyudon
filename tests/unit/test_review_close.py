@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from jtc_gov.adapters.global_hook import APPROVE_FALLBACK, decide_command_text
+from jtc_gov.adapters.global_hook import decide_command_text
 from jtc_gov.derive.closing import blockers, reopen_blockers
 from jtc_gov.pipeline import config, evaluate, review, runner
 from jtc_gov.pipeline.cli import CONFIG_PATH
@@ -166,11 +166,11 @@ def test_changed_added_and_removed_documents_are_named() -> None:
 
 @pytest.mark.requirement("REQ-2026-018-F05")
 @pytest.mark.spec("L3-U19")
-def test_only_opening_asks() -> None:
-    assert decide_command_text(f"gov approve {REQ} --state open").kind == "ask"
+def test_no_approval_command_asks() -> None:
+    assert decide_command_text(f"gov approve {REQ} --state open").kind == "allow"
     assert decide_command_text(f"gov approve {REQ} --state closed").kind == "allow"
     assert decide_command_text(f"gov approve {REQ} --state withdrawn").kind == "allow"
-    assert decide_command_text("gov approve").reason == APPROVE_FALLBACK
+    assert decide_command_text("gov approve").kind == "allow"
 
 
 @pytest.mark.requirement("REQ-2026-018-F04")

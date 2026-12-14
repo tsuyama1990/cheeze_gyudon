@@ -11,9 +11,11 @@ from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo
 from jtc_gov.adapters.report import format_findings, short_status
 from jtc_gov.checks import run_all
 from jtc_gov.derive.approvals import valid_open
+from jtc_gov.derive.steps import applies, first_unmet, step_file, step_index
 from jtc_gov.domain.errors import RepoError
 from jtc_gov.domain.gates import SRC_PREFIX
 from jtc_gov.domain.repo import Repo
+from jtc_gov.domain.steps import load as load_steps
 
 GIT_COMMAND: Final = re.compile(
     r"(?:^|[\s;&|(`{\"'])git(?:\s+-\S+(?:\s+[^\s-]\S*)?)*\s+(commit|push)\b"
@@ -25,6 +27,7 @@ HEAD_COMMIT: Final = "HEAD"
 FETCH_TIMEOUT_SECONDS: Final = 60
 EXIT_REJECT: Final = 2
 SPECS_DIR: Final = ".specs"
+SPEC_PATH: Final = re.compile(r"^\.specs/(REQ-\d{4}-\d{3,})/")
 APPROVAL_NOTICE: Final = "src/ を変更し、テストまたは仕様も変える場合は、先に承認が必要です"
 
 RepoFactory = Callable[[Path, str], Repo]
@@ -56,8 +59,26 @@ def _written_path(root: Path, tool_input: object) -> str | None:
         return None
 
 
+def _step_order(repo: Repo, path: str) -> HookOutcome | None:
+    m = SPEC_PATH.match(path)
+    if m is None:
+        return None
+    req, cfg = m.group(1), load_steps()
+    index = step_index(path, req, cfg)
+    if index is None or not applies(req, cfg):
+        return None
+    unmet = first_unmet(repo, "head", req, cfg, index)
+    if unmet is None:
+        return None
+    step, reasons = unmet
+    message = f"ステップ {step.name} が未完了: {', '.join(reasons)}。作る: {step_file(step, req)}"
+    return HookOutcome(EXIT_REJECT, stderr=message)
+
+
 def _notice(repo: Repo, root: Path, payload: dict[str, object]) -> HookOutcome:
     path = _written_path(root, payload.get("tool_input"))
+    if path is not None and (rejected := _step_order(repo, path)):
+        return rejected
     if path is None or not path.startswith(SRC_PREFIX) or len(valid_open(repo, "base")) == 1:
         return HookOutcome(0)
     return HookOutcome(0, stdout=f"{short_status(repo)}\n{APPROVAL_NOTICE}")

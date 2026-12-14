@@ -1,0 +1,42 @@
+since = "REQ-2026-019"
+section = "## 納品書"
+unknown = "確認していないこと:"
+
+[[steps]]
+name = "problem"
+file = ".specs/<REQ>/work/00_problem.md"
+items = [
+  { id = "P1", text = "困りごとの各項に根拠の種類と指し先がある" },
+  { id = "P2", text = "解決策を書いていない" },
+  { id = "P3", text = "解けたと言える条件を確かめられる形で書いた" },
+  { id = "P4", text = "対象外を書いた" },
+]
+
+[[steps]]
+name = "options"
+file = ".specs/<REQ>/work/01_options.md"
+items = [
+  { id = "O1", text = "何もしない案を含む複数の案がある" },
+  { id = "O2", text = "各案に費用とリスクと解く困りごとがある" },
+  { id = "O3", text = "利用者の過去の決定を変える案に、その決定を書いた" },
+]
+
+[[steps]]
+name = "choice"
+file = ".specs/<REQ>/work/02_choice.md"
+items = [
+  { id = "C1", text = "選んだ案と、捨てたすべての案の理由がある" },
+  { id = "C2", text = "理由が困りごとか比べる基準を指している" },
+  { id = "C3", text = "誰が決めたかを書いた(利用者の引用か、提案中)" },
+]
+
+[[steps]]
+name = "impact"
+file = ".specs/<REQ>/work/03_impact.md"
+items = [
+  { id = "I1", text = "実行したコマンドと日付と件数がある" },
+  { id = "I2", text = "落ちたテストと要件の対応がある" },
+  { id = "I3", text = "置き換える要件の宣言が、落ちたテストの要件と一致する" },
+  { id = "I4", text = "テストに現れない影響(文書・設定・フック)を書いた" },
+  { id = "I5", text = "試しの変更を戻した" },
+]

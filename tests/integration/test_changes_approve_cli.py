@@ -8,6 +8,7 @@ from jtc_gov.adapters.cli import main
 from jtc_gov.domain.gates import DELIVERABLES
 from tests.integration.test_repo_git import commit, root  # noqa: F401
 from tests.support.fake_repo import design_files, with_approval
+from tests.support.step_notes import passing_notes
 
 REQ = "REQ-2026-099"
 SPEC = f"- **[{REQ}-F01] x**\n"
@@ -57,7 +58,7 @@ def test_approve_open_writes_the_approval_in_the_existing_format(
     root: Path,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    base = commit(root, {"README.md": b"x", **design_files(REQ, SPEC)})
+    base = commit(root, {"README.md": b"x", **design_files(REQ, SPEC), **passing_notes(REQ)})
     code, out = _run(root, monkeypatch, "approve", REQ, "--state", "open", "--base", base)
     assert code == 0
     assert "承認: 新規 open" in out

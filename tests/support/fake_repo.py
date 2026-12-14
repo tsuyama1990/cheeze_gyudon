@@ -59,4 +59,8 @@ def with_approval(
 ) -> dict[str, bytes]:
     files = design_files(req, spec)
     guarded = {p.rsplit("/", 1)[1]: b for p, b in files.items()}
-    return {**files, f".specs/{req}/approval.json": approval_json(req, state, guarded)}
+    return {
+        **files,
+        f".specs/{req}/approval.json": approval_json(req, state, guarded),
+        f".specs/{req}/decisions.md": "| DEC-1 | 利用者「承認」 |".encode(),
+    }

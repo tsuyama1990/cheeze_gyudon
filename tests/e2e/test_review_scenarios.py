@@ -124,7 +124,7 @@ def test_a_changed_withdrawn_requirement_names_the_document(
 
 @pytest.mark.requirement("REQ-2026-018-F05")
 @pytest.mark.spec("L1-E10")
-def test_only_opening_an_approval_asks_the_user() -> None:
+def test_no_approval_state_asks_the_user() -> None:
     def asks(state: str) -> bool:
         payload = {
             "tool_name": "Bash",
@@ -134,4 +134,4 @@ def test_only_opening_an_approval_asks_the_user() -> None:
         result = CliRunner().invoke(main, ["hook", "global-guard"], input=json.dumps(payload))
         return '"ask"' in result.stdout
 
-    assert [asks(s) for s in ("closed", "withdrawn", "open")] == [False, False, True]
+    assert [asks(s) for s in ("closed", "withdrawn", "open")] == [False, False, False]
