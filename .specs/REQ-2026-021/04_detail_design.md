@@ -15,7 +15,10 @@ def added_lines(before: bytes | None, after: bytes) -> int
 ### 2. `domain/steps.py`
 `Small(declaration: str, max_added_lines: int, steps: tuple[str, ...])` を足し、`StepsConfig.small` に持つ。表が無い、上限が 1 未満か整数でない、`steps` が空か定義に無い名前を含むときは、`ValueError`。
 
-### 3. `steps.toml`
+### 3. `domain/repo.py` と `adapters/repo_git.py`
+`Repo` に `since(path: str) -> Repo` を足す。`GitRepo.since` は `git log --first-parent -1 --format=%H <base> -- <path>` でコミットを得て、`GitRepo(root, そのコミット, head)` を返す。出力が空なら自分を返す。
+
+### 4. `steps.toml`
 ```toml
 [small]
 declaration = "規模: 小"

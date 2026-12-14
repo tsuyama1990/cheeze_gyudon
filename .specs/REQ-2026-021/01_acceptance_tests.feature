@@ -18,5 +18,5 @@ Feature: 小さな要件の軽い手順
   # [REQ-2026-021-F03]
   Scenario: 上限を超える実装は拒否する
     Given 小さい要件が open
-    When src/ に 51 行を足す変更を検査する
+    When 承認の後、2 回の取り込みで src/ に合計 51 行を足す
     Then K.d で拒否する
