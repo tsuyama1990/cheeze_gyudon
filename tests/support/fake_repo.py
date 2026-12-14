@@ -19,6 +19,10 @@ class FakeRepo:
     def list(self, ref: Ref) -> Sequence[str]:
         return sorted(self._files[ref])
 
+    def since(self, path: str) -> "FakeRepo":
+        del path
+        return self
+
     def changes(self) -> Sequence[Change]:
         base, head = self._files["base"], self._files["head"]
         moved_to = set(self._renames.values())

@@ -8,8 +8,9 @@ from jtc_gov.derive.approvals import (
     validity,
 )
 from jtc_gov.derive.markers import tested_tags
+from jtc_gov.derive.small import documents, is_small, small_steps
 from jtc_gov.derive.steps import applies, first_unmet, quoted
-from jtc_gov.domain.gates import DELIVERABLES, GUARDED_PREFIX, SPEC_FILE
+from jtc_gov.domain.gates import GUARDED_PREFIX, SPEC_FILE
 from jtc_gov.domain.models import Approval, ApprovalState, Change, Finding, ParseFailure, Ref
 from jtc_gov.domain.repo import Repo
 from jtc_gov.domain.steps import load as load_steps
@@ -19,8 +20,7 @@ def _check_open(repo: Repo, approval: Approval) -> list[Finding]:
     req = approval.requirement
     findings = [
         Finding("D.a", f".specs/{req}/{name}", "ゲートのペアがそろっていない")
-        for d in DELIVERABLES
-        for name in (d.design, d.test_spec)
+        for name in documents(small=is_small(repo, "head", req, load_steps()))
         if not repo.read(f".specs/{req}/{name}", "head")
     ]
     findings += [
@@ -88,6 +88,8 @@ def _check_steps(repo: Repo, approval: Approval) -> list[Finding]:
     unchanged = isinstance(previous, Approval) and previous.state is approval.state
     if unchanged or approval.state is ApprovalState.WITHDRAWN or not applies(req, cfg):
         return []
+    if is_small(repo, "head", req, cfg):
+        cfg = small_steps(cfg)
     unmet = first_unmet(repo, "head", req, cfg, len(cfg.steps))
     if unmet is None:
         return []

@@ -11,6 +11,7 @@ from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo
 from jtc_gov.adapters.report import format_findings, short_status
 from jtc_gov.checks import run_all
 from jtc_gov.derive.approvals import valid_open
+from jtc_gov.derive.small import declares, small_steps
 from jtc_gov.derive.steps import applies, first_unmet, step_file, step_index
 from jtc_gov.domain.errors import RepoError
 from jtc_gov.domain.gates import SRC_PREFIX
@@ -65,8 +66,12 @@ def _step_order(repo: Repo, path: str) -> HookOutcome | None:
     if m is None:
         return None
     req, cfg = m.group(1), load_steps()
+    if not applies(req, cfg):
+        return None
+    if declares(repo, "head", step_file(cfg.steps[0], req), cfg):
+        cfg = small_steps(cfg)
     index = step_index(path, req, cfg)
-    if index is None or not applies(req, cfg):
+    if index is None:
         return None
     unmet = first_unmet(repo, "head", req, cfg, index)
     if unmet is None:

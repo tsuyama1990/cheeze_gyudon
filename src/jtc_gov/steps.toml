@@ -2,6 +2,11 @@ since = "REQ-2026-019"
 section = "## 納品書"
 unknown = "確認していないこと:"
 
+[small]
+declaration = "規模: 小"
+max_added_lines = 50
+steps = ["problem", "impact"]
+
 [[steps]]
 name = "problem"
 file = ".specs/<REQ>/work/00_problem.md"

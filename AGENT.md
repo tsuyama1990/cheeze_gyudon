@@ -35,6 +35,7 @@ Where each kind of information lives: `.specs/REQ-2026-010/02_system_design.md` 
 
 1. **Design first.** The definitions of approval and gates are in `.specs/REQ-2026-010/`. At commit and push `gov` rejects a change to `src/` together with tests or specs that has no approved design; at edit time it only notifies.
 2. **Write the design and its test specification together** in `.specs/<REQ>/`.
+   A small change may declare `規模: 小` on its own line in `01_req_spec.md` and in `work/00_problem.md`. It then needs only `01_req_spec.md`, `01_acceptance_tests.feature` and the problem and impact notes; more than 50 lines added under `src/` since the approval, or a new module, is rejected (K.d).
 3. **Search before writing.** Check PyPI and existing OSS before writing a custom utility.
 4. **Quality limits come from `pyproject.toml`.** Run `scripts/gate.sh`. Do not write the limits' numbers anywhere else.
 5. **Dependency direction** is defined in `.specs/REQ-2026-010/02_system_design.md` §3.

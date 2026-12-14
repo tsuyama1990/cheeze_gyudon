@@ -79,6 +79,11 @@ class GitRepo:
         deleted = set(self._names("ls-files", "-z", "-d"))
         return sorted(set(present) - deleted)
 
+    def since(self, path: str) -> "GitRepo":
+        args = ("log", "--first-parent", "-1", "--format=%H", self._rev["base"], "--", path)
+        start = self._git(*args).decode().strip()
+        return GitRepo(self._root, start, self._rev["head"]) if start else self
+
     def changes(self) -> Sequence[Change]:
         head = self._rev["head"]
         revs = (self._fork_point,) if head == WORKTREE else (self._fork_point, head)

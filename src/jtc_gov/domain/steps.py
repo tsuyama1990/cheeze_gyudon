@@ -20,11 +20,19 @@ class Step:
 
 
 @dataclass(frozen=True)
+class Small:
+    declaration: str
+    max_added_lines: int
+    steps: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class StepsConfig:
     since: str
     section: str
     unknown: str
     steps: tuple[Step, ...]
+    small: Small
 
 
 def _str(table: dict[str, Any], key: str) -> str:
@@ -41,6 +49,21 @@ def _tables(table: dict[str, Any], key: str) -> list[dict[str, Any]]:
     return value
 
 
+def _small(raw: dict[str, Any], names: set[str]) -> Small:
+    table = raw.get("small")
+    key = "small"
+    if not isinstance(table, dict) or not table:
+        raise ValueError(key)
+    limit, steps = table.get("max_added_lines"), table.get("steps")
+    if not isinstance(limit, int) or limit < 1:
+        key = "max_added_lines"
+        raise ValueError(key)
+    if not isinstance(steps, list) or not steps or not set(steps) <= names:
+        key = "steps"
+        raise ValueError(key)
+    return Small(_str(table, "declaration"), limit, tuple(steps))
+
+
 def parse(text: str) -> StepsConfig:
     raw = tomllib.loads(text)
     steps = tuple(
@@ -51,7 +74,13 @@ def parse(text: str) -> StepsConfig:
         )
         for step in _tables(raw, "steps")
     )
-    return StepsConfig(_str(raw, "since"), _str(raw, "section"), _str(raw, "unknown"), steps)
+    return StepsConfig(
+        _str(raw, "since"),
+        _str(raw, "section"),
+        _str(raw, "unknown"),
+        steps,
+        _small(raw, {s.name for s in steps}),
+    )
 
 
 def load() -> StepsConfig:
