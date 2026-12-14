@@ -2,18 +2,19 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal, NoReturn
 
-from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo
+from jtc_gov.adapters.repo_git import DEFAULT_BASE, PUSH_BASE, WORKTREE, GitRepo, push_units
 from jtc_gov.adapters.report import format_findings, short_status
 from jtc_gov.checks import run_all
 from jtc_gov.derive.approvals import valid_open
 from jtc_gov.derive.steps import applies, first_unmet, step_file, step_index
 from jtc_gov.domain.errors import RepoError
 from jtc_gov.domain.gates import SRC_PREFIX
+from jtc_gov.domain.models import CheckResult
 from jtc_gov.domain.repo import Repo
 from jtc_gov.domain.steps import load as load_steps
 
@@ -84,14 +85,28 @@ def _notice(repo: Repo, root: Path, payload: dict[str, object]) -> HookOutcome:
     return HookOutcome(0, stdout=f"{short_status(repo)}\n{APPROVAL_NOTICE}")
 
 
-def _gate(repo_factory: RepoFactory, root: Path, kind: str) -> HookOutcome:
-    result = run_all(repo_factory(root, WORKTREE if kind == "commit" else HEAD_COMMIT))
-    rejecting = tuple(f for f in result.findings if f.rule.startswith(REJECTING_RULES))
-    if rejecting:
-        return HookOutcome(EXIT_REJECT, stderr=format_findings(result))
-    if result.findings:
-        return HookOutcome(0, stderr=f"gov hook: 警告(CI で失敗します)\n{format_findings(result)}")
+def _rejects(result: CheckResult) -> bool:
+    return any(f.rule.startswith(REJECTING_RULES) for f in result.findings)
+
+
+def judge(results: Sequence[tuple[str, CheckResult]]) -> HookOutcome:
+    """Reject on any K or D finding; each unit with findings is shown under its name."""
+    report = "\n".join(
+        f"{name}:\n{format_findings(result)}" if name else format_findings(result)
+        for name, result in results
+        if result.findings
+    )
+    if any(_rejects(result) for _, result in results):
+        return HookOutcome(EXIT_REJECT, stderr=report)
+    if report:
+        return HookOutcome(0, stderr=f"gov hook: 警告(CI で失敗します)\n{report}")
     return HookOutcome(0)
+
+
+def _gate(repo_factory: RepoFactory, root: Path, kind: str) -> HookOutcome:
+    whole = repo_factory(root, WORKTREE if kind == "commit" else HEAD_COMMIT)
+    units: Sequence[tuple[str, Repo]] = push_units(root) if kind == "push" else ()
+    return judge([(name, run_all(repo)) for name, repo in units or (("", whole),)])
 
 
 def _command(payload: dict[str, object]) -> str | None:
