@@ -109,6 +109,7 @@ def _d(
 
 
 APPROVAL = f".specs/{REQ}/approval.json"
+QUOTED = "| DEC-1 | 利用者「承認」 |".encode()
 
 
 @pytest.mark.spec("L3-U25", "L2-I20")
@@ -160,13 +161,15 @@ def test_d_closed_unreadable_spec() -> None:
     files = {**design_files(REQ), f".specs/{REQ}/01_req_spec.md": b"\xff"}
     guarded = {p.rsplit("/", 1)[1]: b for p, b in files.items()}
     files[APPROVAL] = approval_json(REQ, "closed", guarded)
+    files[f".specs/{REQ}/decisions.md"] = QUOTED
     assert _rules(_d({}, files)) == ["D.c"]
 
 
 @pytest.mark.spec("L3-U28", "L3-U29", "L2-I20")
 @pytest.mark.requirement("REQ-2026-010-F02")
 def test_d_withdrawn() -> None:
-    assert _d({}, {APPROVAL: approval_json(REQ, "withdrawn", {})}) == []
+    files = {APPROVAL: approval_json(REQ, "withdrawn", {}), f".specs/{REQ}/decisions.md": QUOTED}
+    assert _d({}, files) == []
 
 
 @pytest.mark.spec("L3-U29", "L2-I21")

@@ -93,31 +93,27 @@ def test_push_asks(repos: tuple[Path, Path], command: str) -> None:
 
 @pytest.mark.requirement("REQ-2026-011-F05")
 @pytest.mark.parametrize(
-    ("command", "asks"),
+    "command",
     [
-        (f"echo x > {APPROVAL}", True),
-        (f"tee {APPROVAL}", True),
-        (f"sed -i s/a/b/ {APPROVAL}", True),
-        (f"cp x {APPROVAL}", True),
-        (f"mv x {APPROVAL}", True),
-        (f"python -c \"open('{APPROVAL}')\"", True),
-        (f"cat {APPROVAL}", False),
-        (f"grep state {APPROVAL}", False),
-        (f"jq . {APPROVAL}", False),
-        (f"sha256sum {APPROVAL}", False),
-        (f"git diff -- {APPROVAL}", False),
+        f"echo x > {APPROVAL}",
+        f"tee {APPROVAL}",
+        f"sed -i s/a/b/ {APPROVAL}",
+        f"cp x {APPROVAL}",
+        f"mv x {APPROVAL}",
+        f"python -c \"open('{APPROVAL}')\"",
+        f"cat {APPROVAL}",
+        f"grep state {APPROVAL}",
+        f"jq . {APPROVAL}",
+        f"sha256sum {APPROVAL}",
+        f"git diff -- {APPROVAL}",
     ],
 )
-def test_approval_is_asked_for_writes_only(
-    repos: tuple[Path, Path], command: str, *, asks: bool
-) -> None:
+def test_approval_is_never_asked_about(repos: tuple[Path, Path], command: str) -> None:
     """L2-I12"""
     _, b = repos
-    code, out, _ = run(bash(b, command))
-    assert code == 0
-    assert ("ask" in out) is asks
-    code, out, _ = run(write(b, APPROVAL))
-    assert (code, "ask" in out) == (0, True)
+    for payload in (bash(b, command), write(b, APPROVAL)):
+        code, out, _ = run(payload)
+        assert (code, "ask" in out) == (0, False)
 
 
 @pytest.mark.requirement("REQ-2026-011-F05")

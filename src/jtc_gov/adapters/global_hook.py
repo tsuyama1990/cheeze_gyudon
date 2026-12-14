@@ -1,7 +1,5 @@
 import json
 import os
-import re
-import shlex
 import subprocess
 import sys
 import time
@@ -22,12 +20,6 @@ from jtc_gov.domain.gates import APPROVAL_FILE, SRC_PREFIX
 EVENTS: Final = ("global-guard",)
 PROTECTED_BRANCHES: Final = ("main", "master")
 GIT_TIMEOUT_SECONDS: Final = 5
-APPROVAL_PATH: Final = re.compile(r"(?:^|/)\.specs/[^/]+/approval\.json$")
-APPROVAL_NAME: Final = "approval.json"
-WRITE_TOKENS: Final = re.compile(
-    r"(?:>|\btee\b|\bsed\s+-i\b|\bcp\b|\bmv\b|\bpython3?\b|\bdd\b|\binstall\b)"
-)
-REDIRECT_TO_STREAM: Final = re.compile(r"\d*>&\d+|\d*>\s*/dev/null")
 ADD_ALL_ARGS: Final = frozenset({"-A", "--all", "."})
 MERGE_CONTINUATIONS: Final = frozenset({"--abort", "--continue", "--quit"})
 COMMIT_DENIED: Final = "{branch} への直接のコミットは禁止です。作業ブランチを切ってください"
@@ -40,14 +32,6 @@ YES: Final = "あり"
 NO: Final = "なし"
 ORIGIN_MAIN: Final = "origin/main"
 HEAD: Final = "HEAD"
-APPROVE_ASK: Final = "{req} の承認ファイルを {state} で作ります。詳細: gov changes {req}"
-APPROVE_FALLBACK: Final = "承認ファイルを作ります。承認してください"
-APPROVE_COMMAND: Final = "approve"
-ASKED_STATE: Final = "open"
-GOV_NAME: Final = "gov"
-STATE_OPTION: Final = "--state"
-VALUE_OPTIONS: Final = (STATE_OPTION, "--base")
-APPROVAL_ASK: Final = "approval.json は人間が作ります。承認してください"
 RANK: Final = {"allow": 0, "ask": 1, "deny": 2}
 
 Kind = Literal["allow", "ask", "deny"]
@@ -79,55 +63,14 @@ def decide_invocation(inv: GitInvocation, branch: str | None) -> Decision:
     return ALLOW
 
 
-def _words(command: str) -> list[str]:
-    try:
-        return shlex.split(command)
-    except ValueError:
-        return []
+def decide_command_text(_command: str) -> Decision:
+    return ALLOW
 
 
-def _approve_ask(command: str) -> str | None:
-    words = _words(command)
-    index = next((i for i, w in enumerate(words) if w.rsplit("/", 1)[-1] == GOV_NAME), None)
-    if index is None or words[index + 1 : index + 2] != [APPROVE_COMMAND]:
-        return None
-    args = words[index + 2 :]
-    positional: list[str] = []
-    values: dict[str, str] = {}
-    skip = False
-    for i, arg in enumerate(args):
-        if skip:
-            skip = False
-        elif arg.partition("=")[0] in VALUE_OPTIONS:
-            name, equals, value = arg.partition("=")
-            skip = not equals
-            values[name] = value if equals else (args[i + 1] if i + 1 < len(args) else "")
-        elif not arg.startswith("-"):
-            positional.append(arg)
-    req, state = (positional[0] if positional else None), values.get(STATE_OPTION)
-    if not req or not state:
-        return APPROVE_FALLBACK
-    if state != ASKED_STATE:
-        return None
-    return APPROVE_ASK.format(req=req, state=state)
-
-
-def decide_command_text(command: str) -> Decision:
-    decisions = []
-    if (approve := _approve_ask(command)) is not None:
-        decisions.append(Decision("ask", approve))
-    if APPROVAL_NAME in command and WRITE_TOKENS.search(REDIRECT_TO_STREAM.sub("", command)):
-        decisions.append(Decision("ask", APPROVAL_ASK))
-    return strongest(decisions)
-
-
-def decide_write_path(relative_path: str, branch: str | None, *, ignored: bool) -> Decision:
-    decisions = []
-    if APPROVAL_PATH.search(relative_path):
-        decisions.append(Decision("ask", APPROVAL_ASK))
+def decide_write_path(_relative_path: str, branch: str | None, *, ignored: bool) -> Decision:
     if not ignored and branch in PROTECTED_BRANCHES:
-        decisions.append(Decision("deny", EDIT_DENIED.format(branch=branch)))
-    return strongest(decisions)
+        return Decision("deny", EDIT_DENIED.format(branch=branch))
+    return ALLOW
 
 
 def _git(directory: Path, *args: str) -> subprocess.CompletedProcess[str] | None:

@@ -189,7 +189,7 @@ def test_reopen_needs_a_withdrawn_approval_and_unchanged_documents(
 
 @pytest.mark.requirement("REQ-2026-018-F05")
 @pytest.mark.spec("L2-I11")
-def test_the_hook_asks_for_open_only() -> None:
+def test_the_hook_asks_for_no_approval_state() -> None:
     def decision(command: str) -> str:
         payload = {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": "/"}
         out = CliRunner().invoke(main, ["hook", "global-guard"], input=json.dumps(payload)).stdout
@@ -198,7 +198,7 @@ def test_the_hook_asks_for_open_only() -> None:
     assert [
         decision(f"gov approve {REQ} --state {s}") for s in ("open", "closed", "withdrawn")
     ] == [
-        "ask",
+        "allow",
         "allow",
         "allow",
     ]

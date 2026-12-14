@@ -1,9 +1,6 @@
 import pytest
 
-from jtc_gov.adapters.global_hook import (
-    APPROVE_FALLBACK,
-    decide_command_text,
-)
+from jtc_gov.adapters.global_hook import decide_command_text
 
 REQ = "REQ-2026-099"
 
@@ -18,12 +15,8 @@ REQ = "REQ-2026-099"
         f".venv/bin/gov approve {REQ} --state=open --base main",
     ],
 )
-def test_gov_approve_asks_and_names_the_requirement_and_state(command: str) -> None:
-    decision = decide_command_text(command)
-    assert decision.kind == "ask"
-    assert REQ in decision.reason
-    assert f"gov changes {REQ}" in decision.reason
-    assert "open" in decision.reason
+def test_gov_approve_does_not_ask(command: str) -> None:
+    assert decide_command_text(command).kind == "allow"
 
 
 @pytest.mark.requirement("REQ-2026-015-F04")
@@ -31,9 +24,8 @@ def test_gov_approve_asks_and_names_the_requirement_and_state(command: str) -> N
 @pytest.mark.parametrize(
     "command", ["gov approve", "gov approve --state open", "gov approve --help"]
 )
-def test_gov_approve_with_missing_arguments_asks_with_the_fixed_text(command: str) -> None:
-    decision = decide_command_text(command)
-    assert (decision.kind, decision.reason) == ("ask", APPROVE_FALLBACK)
+def test_gov_approve_with_missing_arguments_does_not_ask(command: str) -> None:
+    assert decide_command_text(command).kind == "allow"
 
 
 @pytest.mark.requirement("REQ-2026-015-F05")

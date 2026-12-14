@@ -8,9 +8,11 @@ from jtc_gov.derive.approvals import (
     validity,
 )
 from jtc_gov.derive.markers import tested_tags
+from jtc_gov.derive.steps import applies, first_unmet, quoted
 from jtc_gov.domain.gates import DELIVERABLES, GUARDED_PREFIX, SPEC_FILE
 from jtc_gov.domain.models import Approval, ApprovalState, Change, Finding, ParseFailure, Ref
 from jtc_gov.domain.repo import Repo
+from jtc_gov.domain.steps import load as load_steps
 
 
 def _check_open(repo: Repo, approval: Approval) -> list[Finding]:
@@ -71,6 +73,29 @@ def _check_closed(repo: Repo, approval: Approval) -> list[Finding]:
     ]
 
 
+def _check_quoted(repo: Repo, req: str, path: str) -> list[Finding]:
+    if repo.read(path, "base") == repo.read(path, "head"):
+        return []
+    decisions = repo.read(f".specs/{req}/decisions.md", "head") or b""
+    if quoted(decisions.decode(errors="replace")):
+        return []
+    return [Finding("D.e", path, "承認の変更に、利用者の引用つきの決定が無い")]
+
+
+def _check_steps(repo: Repo, approval: Approval) -> list[Finding]:
+    req, cfg = approval.requirement, load_steps()
+    previous = load_approvals(repo, "base").get(req)
+    unchanged = isinstance(previous, Approval) and previous.state is approval.state
+    if unchanged or approval.state is ApprovalState.WITHDRAWN or not applies(req, cfg):
+        return []
+    unmet = first_unmet(repo, "head", req, cfg, len(cfg.steps))
+    if unmet is None:
+        return []
+    step, reasons = unmet
+    message = f"ステップ {step.name} が未完了: {', '.join(reasons)}"
+    return [Finding("D.f", f".specs/{req}", message)]
+
+
 def check_d(repo: Repo, changes: Sequence[Change]) -> list[Finding]:
     findings: list[Finding] = []
     touched = False
@@ -97,7 +122,11 @@ def check_d(repo: Repo, changes: Sequence[Change]) -> list[Finding]:
         approval = parse_approval(raw, m.group(1)) if raw is not None else None
         if isinstance(approval, ParseFailure):
             findings.append(Finding("D.parse", path, approval.reason))
-        elif approval and approval.state is ApprovalState.OPEN:
+            continue
+        if approval:
+            findings += _check_quoted(repo, m.group(1), path)
+            findings += _check_steps(repo, approval)
+        if approval and approval.state is ApprovalState.OPEN:
             findings += _check_open(repo, approval)
         elif approval and approval.state is ApprovalState.CLOSED:
             findings += _check_closed(repo, approval)

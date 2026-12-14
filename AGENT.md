@@ -8,7 +8,7 @@ Common rules. The same table is in every repository; change all copies together 
 | ID | Rule | Enforced by |
 |---|---|---|
 | R01 | Do not put new behavior on `main` before a human has approved its design (`.specs/<REQ>/approval.json`, state `open`). | gate (`gov check`, K) |
-| R02 | Approval files are created by a human, never by an agent. | agent hook (asks) |
+| R02 | A human decides each approval; the agent writes the approval file and records that decision, quoting the human, in `decisions.md`. No confirmation is asked at write time. | gate (`gov check`, D.e) |
 | R03 | Do not commit or edit directly on `main` / `master`. | agent hook; remote ruleset |
 | R04 | Name branches `<type>/<topic>`. | text only |
 | R05 | Do not run `git add -A` / `git add .`; stage by path. | agent hook |

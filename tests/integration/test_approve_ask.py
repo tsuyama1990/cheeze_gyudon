@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 import pytest
@@ -19,10 +18,9 @@ def repo_dir(tmp_path: Path) -> Path:
 
 @pytest.mark.requirement("REQ-2026-015-F04")
 @pytest.mark.spec("L1-E10")
-def test_the_global_guard_asks_before_gov_approve(repo_dir: Path) -> None:
+def test_the_global_guard_does_not_ask_before_gov_approve(repo_dir: Path) -> None:
     commit(repo_dir, {"README.md": b"x"})
     result = CliRunner().invoke(
         main, ["hook", "global-guard"], input=bash(repo_dir, f"gov approve {REQ} --state open")
     )
-    reason = json.loads(result.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
-    assert REQ in reason
+    assert (result.exit_code, result.stdout) == (0, "")

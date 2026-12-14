@@ -87,7 +87,6 @@ def test_path_tools_are_denied_on_main(repos: tuple[Path, Path], tool: str) -> N
     [
         "git push",
         "git -C B push origin x",
-        f"echo x > {APPROVAL}",
     ],
 )
 def test_push_and_approval_writes_ask(repos: tuple[Path, Path], command: str) -> None:
@@ -99,10 +98,10 @@ def test_push_and_approval_writes_ask(repos: tuple[Path, Path], command: str) ->
 
 
 @pytest.mark.requirement("REQ-2026-012-F01")
-def test_approval_file_write_tool_asks(repos: tuple[Path, Path]) -> None:
+def test_approval_file_write_tool_is_not_asked_about(repos: tuple[Path, Path]) -> None:
     """L2-I04"""
     _, b = repos
-    assert decision(run(agy_write(b, APPROVAL, "write_file"))[1]) == "ask"
+    assert run(agy_write(b, APPROVAL, "write_file")) == (0, "", "")
 
 
 @pytest.mark.requirement("REQ-2026-012-F01")
