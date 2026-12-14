@@ -2,9 +2,10 @@ from typing import Final
 
 from jtc_gov.derive.approvals import load_approvals, spec_tags, validity
 from jtc_gov.derive.markers import tested_tags
-from jtc_gov.domain.gates import DELIVERABLES
+from jtc_gov.derive.small import documents, is_small
 from jtc_gov.domain.models import Approval, ApprovalState, ParseFailure, Ref, Step
 from jtc_gov.domain.repo import Repo
+from jtc_gov.domain.steps import load as load_steps
 
 DONE: Final = "✔"
 TODO: Final = "▢"
@@ -15,7 +16,7 @@ NO_TAGS: Final = "タグなし"
 
 
 def _design(repo: Repo, ref: Ref, req: str) -> Step:
-    names = [n for d in DELIVERABLES for n in (d.design, d.test_spec)]
+    names = documents(small=is_small(repo, ref, req, load_steps()))
     present = sum(bool(repo.read(f".specs/{req}/{n}", ref)) for n in names)
     return (
         Step("設計", DONE)

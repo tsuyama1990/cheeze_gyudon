@@ -19,11 +19,13 @@ from jtc_gov.checks import run_all
 from jtc_gov.derive.closing import blockers, reopen_blockers
 from jtc_gov.derive.hashing import sha256_hex
 from jtc_gov.derive.review import drafted
+from jtc_gov.derive.small import documents, is_small
 from jtc_gov.derive.stats import rows
 from jtc_gov.domain.errors import RepoError
-from jtc_gov.domain.gates import APPROVAL_FILE, APPROVED_FILE_PATTERN, DELIVERABLES
+from jtc_gov.domain.gates import APPROVAL_FILE, APPROVED_FILE_PATTERN
 from jtc_gov.domain.models import ApprovalState, CheckResult, Finding
 from jtc_gov.domain.repo import Repo
+from jtc_gov.domain.steps import load as load_steps
 
 EXIT_OK = 0
 EXIT_VIOLATION = 1
@@ -141,7 +143,8 @@ def _current_hashes(repo: Repo, req: str) -> dict[str, str]:
 
 def _approval_text(repo: Repo, req: str, state: str) -> str:
     files = _current_hashes(repo, req)
-    missing = [n for d in DELIVERABLES for n in (d.design, d.test_spec) if n not in files]
+    small = is_small(repo, "head", req, load_steps())
+    missing = [n for n in documents(small=small) if n not in files]
     if state == ApprovalState.OPEN and missing:
         click.echo("E.approve: 文書が足りない: " + ", ".join(missing), err=True)
         raise SystemExit(EXIT_UNEVALUATED)
